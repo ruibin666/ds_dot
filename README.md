@@ -19,27 +19,45 @@
 
 移动端、CLI 和 Gateway 可使用同一实例的账户与 Bot 数据。模型请求由你配置的提供方处理，本机运行环境不等于离线模型。
 
-## 看看它的样子
+## 从对话，走到实际操作
+
+手机内置 Linux 桌面与手机应用操控，让交办、操作和结果回到同一段对话。
 
 <table>
 <tr>
-<td align="center" width="33%"><b>对话与执行回执</b></td>
-<td align="center" width="33%"><b>任务与日程</b></td>
-<td align="center" width="33%"><b>文件与本机环境</b></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/assets/screenshot-placeholder.svg" width="230" alt="对话截图占位，尚未提供真实截图"></td>
-<td align="center"><img src="docs/assets/screenshot-placeholder.svg" width="230" alt="任务与日程截图占位，尚未提供真实截图"></td>
-<td align="center"><img src="docs/assets/screenshot-placeholder.svg" width="230" alt="文件与环境截图占位，尚未提供真实截图"></td>
-</tr>
-<tr>
-<td align="center"><sub>展示一次真实对话与任务结果</sub></td>
-<td align="center"><sub>展示任务状态或一条日程</sub></td>
-<td align="center"><sub>展示文件处理或本机工具</sub></td>
+<td align="center" width="50%"><b>手机内置 Linux 桌面</b><br><br><a href="docs/assets/showcase/02-desktop.png"><img src="docs/assets/showcase/02-desktop.png" width="420" alt="手机内置 Linux 桌面"></a><br><sub>在手机提供的环境中使用桌面工具。</sub></td>
+<td align="center" width="50%"><b>手机应用操控</b><br><br><a href="docs/assets/showcase/03-phone-control.png"><img src="docs/assets/showcase/03-phone-control.png" width="420" alt="手机应用操控"></a><br><sub>按授权操作应用，把截图带回对话。</sub></td>
 </tr>
 </table>
 
-<p align="center"><sub>以上均为截图占位，不是实际界面或功能演示。</sub></p>
+## 把日常交代给它
+
+<table>
+<tr>
+<td align="center" width="50%"><b>持续交办</b><br><br><a href="docs/assets/showcase/05-routine.png"><img src="docs/assets/showcase/05-routine.png" width="420" alt="持续交办"></a><br><sub>说明时间、范围与处理方式，跟进任务状态。</sub></td>
+<td align="center" width="50%"><b>日常安排</b><br><br><a href="docs/assets/showcase/06-daily.png"><img src="docs/assets/showcase/06-daily.png" width="420" alt="日常安排"></a><br><sub>从一句话开始，接着讨论日程和提醒。</sub></td>
+</tr>
+</table>
+
+<sub>宣传图展示中文界面；桌面与持续交办图经 AI 辅助脱敏与排版。对话中的任务创建或计划不等于后续执行已完成。点击图片可查看大图。</sub>
+
+## 记住偏好，也尊重边界
+
+长期记忆支持查看、修改与删除；设备操作由权限和审批控制。
+
+<details>
+<summary><b>展开：长期记忆与授权控制</b></summary>
+
+<table>
+<tr>
+<td align="center" width="50%"><b>长期记忆</b><br><br><a href="docs/assets/showcase/07-memory.png"><img src="docs/assets/showcase/07-memory.png" width="420" alt="长期记忆"></a><br><sub>偏好说明图</sub></td>
+<td align="center" width="50%"><b>授权与控制</b><br><br><a href="docs/assets/showcase/08-permissions.png"><img src="docs/assets/showcase/08-permissions.png" width="420" alt="授权与控制"></a><br><sub>授权流程说明图</sub></td>
+</tr>
+</table>
+
+</details>
+
+[更多使用场景：选题讨论](docs/SHOWCASE.md)
 
 <a id="start"></a>
 ## 三步开始

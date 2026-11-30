@@ -19,27 +19,45 @@
 
 The mobile client, CLI, and Gateway can share account and Bot data within one instance. Model requests go to your configured provider; a local runtime does not mean an offline model.
 
-## A look inside
+## From conversation to action
+
+An embedded Linux desktop and phone app control connect requests, device actions, and results in one conversation.
 
 <table>
 <tr>
-<td align="center" width="33%"><b>Chat & execution receipts</b></td>
-<td align="center" width="33%"><b>Tasks & schedules</b></td>
-<td align="center" width="33%"><b>Files & local runtime</b></td>
-</tr>
-<tr>
-<td align="center"><img src="docs/assets/screenshot-placeholder.svg" width="230" alt="Chat screenshot placeholder; real screenshot pending"></td>
-<td align="center"><img src="docs/assets/screenshot-placeholder.svg" width="230" alt="Tasks and schedules screenshot placeholder; real screenshot pending"></td>
-<td align="center"><img src="docs/assets/screenshot-placeholder.svg" width="230" alt="Files and runtime screenshot placeholder; real screenshot pending"></td>
-</tr>
-<tr>
-<td align="center"><sub>A real conversation and its result</sub></td>
-<td align="center"><sub>A task status or scheduled item</sub></td>
-<td align="center"><sub>File processing or a local tool</sub></td>
+<td align="center" width="50%"><b>Linux desktop on your phone</b><br><br><a href="docs/assets/showcase/02-desktop.png"><img src="docs/assets/showcase/02-desktop.png" width="420" alt="Linux desktop on your phone"></a><br><sub>Use desktop tools in an environment hosted on your phone.</sub></td>
+<td align="center" width="50%"><b>Phone app control</b><br><br><a href="docs/assets/showcase/03-phone-control.png"><img src="docs/assets/showcase/03-phone-control.png" width="420" alt="Phone app control"></a><br><sub>Operate apps with permission and return screenshots to the conversation.</sub></td>
 </tr>
 </table>
 
-<p align="center"><sub>These are placeholders, not screenshots of the application or feature demonstrations.</sub></p>
+## Make room for everyday tasks
+
+<table>
+<tr>
+<td align="center" width="50%"><b>Recurring requests</b><br><br><a href="docs/assets/showcase/05-routine.png"><img src="docs/assets/showcase/05-routine.png" width="420" alt="Recurring requests"></a><br><sub>Specify timing, scope, and instructions; follow task status.</sub></td>
+<td align="center" width="50%"><b>Everyday planning</b><br><br><a href="docs/assets/showcase/06-daily.png"><img src="docs/assets/showcase/06-daily.png" width="420" alt="Everyday planning"></a><br><sub>Start with a conversation about plans and reminders.</sub></td>
+</tr>
+</table>
+
+<sub>Promotional visuals show the Chinese interface. Desktop and recurring-request visuals use AI-assisted redaction and layout editing. A task plan or creation message does not establish that later execution completed. Click an image to enlarge it.</sub>
+
+## Remember preferences. Respect boundaries.
+
+Review, update, or delete long-term memories. Permissions and approvals govern device actions.
+
+<details>
+<summary><b>Explore memory and permission controls</b></summary>
+
+<table>
+<tr>
+<td align="center" width="50%"><b>Long-term memory</b><br><br><a href="docs/assets/showcase/07-memory.png"><img src="docs/assets/showcase/07-memory.png" width="420" alt="Long-term memory"></a><br><sub>Preference workflow illustration</sub></td>
+<td align="center" width="50%"><b>Permissions and control</b><br><br><a href="docs/assets/showcase/08-permissions.png"><img src="docs/assets/showcase/08-permissions.png" width="420" alt="Permissions and control"></a><br><sub>Permission workflow illustration</sub></td>
+</tr>
+</table>
+
+</details>
+
+[More scenarios: content planning](docs/SHOWCASE.md#english)
 
 <a id="start"></a>
 ## Get started in three steps
