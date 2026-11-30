@@ -111,6 +111,8 @@ test('safe diagnostics redact nested synthetic credentials, including stderr fal
 })
 
 test('notification replay repairs stale cursor and epoch while preserving stable delivery identity', async t => {
+  // Exercise replay during delivery hours, independently of the CI host's wall clock.
+  t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-30T04:00:00Z') })
   const { EventEmitter } = await import('node:events')
   const { EventInbox, openInbox } = await import('../../gateway/lib/event-inbox.js')
   const { InboxStore } = await import('../../core/lib/inbox-store.js')
