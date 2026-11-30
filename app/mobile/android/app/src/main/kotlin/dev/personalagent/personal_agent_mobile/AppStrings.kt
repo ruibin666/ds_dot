@@ -17,7 +17,7 @@ object AppStrings {
             "personal_agent_runtime" to text("本地引擎", "Local engine"),
             "personal_agent_approvals" to text("操作审批", "Action approvals"),
             "personal_agent_tasks" to text("对话与后台任务消息", "Chat and task messages"),
-            "personal_agent_alerts" to text("Personal Agent 提醒", "Personal Agent reminders"),
+            "personal_agent_alerts" to text("ds-dot 提醒", "ds-dot reminders"),
             "pa_phone_pairing" to text("无线调试配对", "Wireless debugging pairing"),
             "phone-approval" to text("手机操控确认", "Phone control approvals"),
         )

@@ -25,7 +25,7 @@ import java.util.TimeZone
 import kotlin.concurrent.thread
 
 /**
- * Foreground service hosting the embedded Personal Agent Gateway inside PRoot with:
+ * Foreground service hosting the embedded ds-dot Gateway inside PRoot with:
  * - Dynamic DNS sync via ConnectivityManager (live updates on Wi-Fi / cellular switches)
  * - System timezone injection (TZ)
  * - Stray process & proot-tmp cleanup on start/stop
@@ -172,7 +172,7 @@ class GatewayForegroundService : Service() {
 
         val portLabel = if (port == 0) AppStrings.text("自动端口", "Automatic port") else "127.0.0.1:$port"
         val notification = Notification.Builder(this, CHANNEL_ID)
-            .setContentTitle(AppStrings.text("Personal Agent 本地引擎运行中", "Personal Agent local engine is running"))
+            .setContentTitle(AppStrings.text("ds-dot 本地引擎运行中", "ds-dot local engine is running"))
             .setContentText(AppStrings.text("模式: $profile · $portLabel", "Mode: $profile · $portLabel"))
             .setSmallIcon(android.R.drawable.stat_notify_sync)
             .setContentIntent(openIntent)

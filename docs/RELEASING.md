@@ -25,7 +25,7 @@ APK 证书与运行组件清单的签名密钥相互独立。`scripts/release-an
 flutter build apk --release --target-platform android-arm64 --no-pub
 ```
 
-隔离测试包额外设置 `DS_DOT_ANDROID_TEST_BUILD=1`，使用专用测试证书；包名为 `dev.personalagent.embedded.test`，名称为 `ds_dot Test`。后续测试升级复用同一证书。正式 `attach-apk`/`publish` 流程不接受这个测试包名。
+隔离测试包额外设置 `DS_DOT_ANDROID_TEST_BUILD=1`，使用专用测试证书；包名为 `dev.personalagent.embedded.test`，名称为 `ds-dot Test`。后续测试升级复用同一证书。正式 `attach-apk`/`publish` 流程不接受这个测试包名。
 
 Flutter 可能将自动生成的插件注册路径写入二进制。分发构建使用不含个人用户名的干净目录；构建后检查 APK 与内置归档，剔除构建机路径、tar 属主与扩展属性。保留证书和签名校验，不关闭 release Lint 绕过错误。
 

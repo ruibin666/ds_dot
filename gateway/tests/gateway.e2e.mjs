@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import { setTimeout as delay } from 'node:timers/promises'
 import test from 'node:test'
 import { DatabaseSync } from 'node:sqlite'
 
@@ -76,7 +77,13 @@ async function instance(t, withProxy = false) {
     assert.equal(res.headers.get('cache-control'), 'no-store')
     const id = res.headers.get('x-request-id')
     assert.ok(id)
-    if (!res.ok) {
+    if (res.status === 503 && new URL(path, endpoint).pathname === '/health/ready' && body.queue) {
+      const { last_success_at, failures, consecutive_failures } = body.queue
+      assert.ok(last_success_at === null || (Number.isFinite(last_success_at) && last_success_at <= Date.now()))
+      assert.ok(Number.isInteger(failures) && failures >= 0)
+      assert.ok(Number.isInteger(consecutive_failures) && consecutive_failures >= 0 && consecutive_failures <= failures)
+      assert.deepEqual(body, { status: 'not_ready', queue: { ready: false, last_success_at, failures, consecutive_failures } })
+    } else if (!res.ok) {
       const codes = { 401: 'unauthenticated', 404: 'not_found', 405: 'method_not_allowed', 500: 'internal_error', 503: 'not_ready' }
       assert.deepEqual(body, { error: { code: codes[res.status] }, request_id: id })
     }
@@ -189,7 +196,17 @@ test('startup diagnostics and live/ready during identity failure and recovery', 
   await writeFile(file, 'invalid sqlite fixture', { flag: 'wx', mode: 0o600 })
   await failedStart('0', 'ERR_SQLITE_ERROR')
   await rename(file + '.saved', file)
-  assert.equal((await a.request('/health/ready')).status, 200)
+  // Identity recovers immediately; queue health recovers on the next 500 ms scan.
+  let recovered
+  for (let attempt = 0; attempt < 50; attempt++) {
+    recovered = await a.request('/health/ready')
+    if (recovered.status === 200) break
+    assert.equal(recovered.status, 503)
+    await delay(100)
+  }
+  assert.equal(recovered.status, 200)
+  assert.equal(recovered.body.queue.ready, true)
+  assert.equal(recovered.body.queue.consecutive_failures, 0)
 
   // Exercise the unexpected-error path with a test-only transaction failure.
   const grant = await a.grant()

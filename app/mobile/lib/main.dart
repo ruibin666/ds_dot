@@ -104,7 +104,7 @@ class PersonalAgentEmbeddedApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: AppPreferencesController.instance,
       builder: (context, _) => MaterialApp(
-        title: 'PA Embedded',
+        title: 'ds-dot',
         locale: AppLocale.current,
         supportedLocales: AppLocale.supported,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,

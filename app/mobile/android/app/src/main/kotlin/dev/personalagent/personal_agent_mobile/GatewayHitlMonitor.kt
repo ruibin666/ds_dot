@@ -185,7 +185,7 @@ class GatewayHitlMonitor(private val context: Context, private val onBusy: (Bool
                         val fallback = Notification.Builder(context, CHANNEL_APPROVALS)
                             .setSmallIcon(android.R.drawable.ic_dialog_alert)
                             .setContentTitle(AppStrings.text("审批提交失败", "Could not submit approval"))
-                            .setContentText(AppStrings.text("请点此打开 Personal Agent 手动处理该审批。", "Open Personal Agent to respond to this approval."))
+                            .setContentText(AppStrings.text("请点此打开 ds-dot 手动处理该审批。", "Open ds-dot to respond to this approval."))
                             .setContentIntent(openIntent)
                             .setAutoCancel(true)
                             .build()
@@ -510,13 +510,13 @@ class GatewayHitlMonitor(private val context: Context, private val onBusy: (Bool
     ) {
         val notifyId = notificationIdForTask(taskId)
         val title = when (status) {
-            "message" -> AppStrings.text("Personal Agent 新消息", "New Personal Agent message")
+            "message" -> AppStrings.text("ds-dot 新消息", "New ds-dot message")
             "completed" -> AppStrings.text("后台任务已完成", "Background task completed")
             "failed" -> AppStrings.text("后台任务执行失败", "Background task failed")
             "waiting_user" -> AppStrings.text("后台任务需要你的回复", "Background task needs your reply")
             else -> AppStrings.text("后台任务更新", "Background task update")
         }
-        val body = text.ifBlank { AppStrings.text("点击打开 Personal Agent 查看任务结果。", "Open Personal Agent to view the result.") }
+        val body = text.ifBlank { AppStrings.text("点击打开 ds-dot 查看任务结果。", "Open ds-dot to view the result.") }
         val openIntent = PendingIntent.getActivity(
             context,
             notifyId,
