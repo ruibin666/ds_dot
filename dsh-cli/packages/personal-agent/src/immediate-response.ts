@@ -63,6 +63,7 @@ export type ResponseInput = {
 
 export interface ImmediateResponse {
   isOnboardingGreeting?: boolean
+  isProactiveCheck?: boolean
   memory?: {
     pendingDeliveries?: unknown
     snapshot: BotNoteSnapshot
@@ -593,7 +594,7 @@ async function runLoop(
               if (args.delivery === 'notify') sentMessages.push(args.text.trim())
               else silentReason = args.text.trim().slice(0, 3000)
               return 'model_finished'
-            } else if (call.name === 'finish_quietly' && response.scheduled && !response.ongoingFollowup) {
+            } else if (call.name === 'finish_quietly' && (response.scheduled || response.isInternalCallback) && !response.ongoingFollowup) {
               if (typeof args.reason !== 'string' || !args.reason.trim()) {
                 throw Error('provide_one_terminal_reason')
               }
@@ -797,7 +798,7 @@ async function runLoop(
   // Determine final Outbox messages directly without any second-stage LLM rewrite.
   let finalMessages = [...sentMessages]
   if (!finalMessages.length) {
-    if (response.isInternalCallback && !silentReason && draft.length && stop === 'model_finished') {
+    if (response.isInternalCallback && !response.isProactiveCheck && !silentReason && draft.length && stop === 'model_finished') {
       // A normal final answer to a delivery callback is user-visible, just as
       // in a chat turn. Do not reinterpret model-authored output as silence.
       finalMessages = [draft.join('\n\n')]
@@ -805,7 +806,7 @@ async function runLoop(
       if (stop !== 'model_finished' && !silentReason && response.fallbackMessages?.length) {
         finalMessages = response.fallbackMessages
       } else {
-        // Internal callbacks and scheduled checks stay strictly silent unless send_message was explicitly called.
+        // Unfinished callbacks and scheduled checks without a delivery remain internal.
         silentReason = silentReason || draft.join('\n\n').trim() || 'No user notification needed.'
       }
     } else if (draft.length) {

@@ -67,6 +67,7 @@ class RuntimeController {
     bool wasRunning, {
     String slot = 'kernel',
     String previousProfile = 'linux-cli',
+    bool baseRootfs = false,
   }) async {
     await _channel.invokeMethod<void>('activateKernel', {
       'staging': staging,
@@ -76,6 +77,7 @@ class RuntimeController {
       'was_running': wasRunning,
       'slot': slot,
       'previous_profile': previousProfile,
+      'base_rootfs': baseRootfs,
     });
   }
 

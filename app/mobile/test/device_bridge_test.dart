@@ -120,11 +120,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('系统权限'), findsOneWidget);
+      expect(find.text('权限与后台'), findsOneWidget);
       await tester.drag(find.byType(ListView), const Offset(0, -900));
       await tester.pumpAndSettle();
-      expect(find.text('系统分享收件箱（1）'), findsOneWidget);
-      expect(find.textContaining('https://example.com/post'), findsOneWidget);
+      expect(controller.snapshot.shareInboxCount, 1);
+      expect(find.text('系统分享收件箱（1）'), findsNothing);
+      expect(find.text('应用系统设置'), findsOneWidget);
 
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, null);

@@ -86,3 +86,9 @@ test('lean account-service creates, updates, and resets member accounts without 
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+
+test('model configuration rejects cleartext remote credentials before discovery', async () => {
+  const {listProviderModels} = await import('../lib/model-providers.js')
+  await assert.rejects(listProviderModels('/unused', 'openai', {baseURL:'http://example.com',apiKey:'synthetic-test-key'}), error => error.code === 'invalid_provider_url')
+})

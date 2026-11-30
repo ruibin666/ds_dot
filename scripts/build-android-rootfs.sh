@@ -28,14 +28,25 @@ TALLOC_DEB="libtalloc_2.5.0_aarch64.deb"
 SHMEM_DEB="libandroid-shmem_0.7_aarch64.deb"
 PYTHON_TAR="cpython-${PYTHON_VERSION}+${PBS_RELEASE}-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz"
 
+# Checksums must come from reviewed upstream manifests, never from unverified cache bytes.
+INPUT_CHECKSUMS="${DS_DOT_ROOTFS_CHECKSUMS:?Set DS_DOT_ROOTFS_CHECKSUMS to a reviewed SHA256SUMS file}"
+[[ -f "$INPUT_CHECKSUMS" ]] || { echo "Missing input checksum manifest" >&2; exit 1; }
+
 mkdir -p "$CACHE_DIR" "$CACHE_DIR/ubuntu" "$JNILIBS_DIR" "$DIST_DIR"
 
 fetch() {
-  local url="$1" dest="$2"
-  if [[ -f "$dest" ]]; then return 0; fi
-  echo "[android-rootfs] Downloading $url"
-  curl -fL --retry 3 --connect-timeout 20 -o "$dest.part" "$url"
-  mv "$dest.part" "$dest"
+  local url="$1" dest="$2" expected="${3:-}" got
+  if [[ -z "$expected" ]]; then
+    expected="$(awk -v name="$(basename "$dest")" '$2 == name {print $1}' "$INPUT_CHECKSUMS")"
+  fi
+  [[ "$expected" =~ ^[a-fA-F0-9]{64}$ ]] || { echo "Missing or ambiguous upstream checksum: $(basename "$dest")" >&2; exit 1; }
+  if [[ ! -f "$dest" ]]; then
+    echo "[android-rootfs] Downloading $url"
+    curl -fL --retry 3 --connect-timeout 20 -o "$dest.part" "$url"
+    mv "$dest.part" "$dest"
+  fi
+  got="$(shasum -a 256 "$dest" | awk '{print $1}')"
+  [[ "$got" == "$expected" ]] || { echo "Upstream checksum mismatch: $(basename "$dest")" >&2; exit 1; }
 }
 
 extract_deb_data() {
@@ -193,7 +204,7 @@ PY
 while read -r pkg filename sha256; do
   [[ -n "$pkg" ]] || continue
   deb_file="$CACHE_DIR/ubuntu/$(basename "$filename")"
-  fetch "$UBUNTU_PORTS/$filename" "$deb_file"
+  fetch "$UBUNTU_PORTS/$filename" "$deb_file" "$sha256"
   got="$(shasum -a 256 "$deb_file" | awk '{print $1}')"
   if [[ "$got" != "$sha256" ]]; then
     rm -f "$deb_file"

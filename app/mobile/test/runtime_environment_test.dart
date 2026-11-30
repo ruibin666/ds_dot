@@ -195,14 +195,14 @@ void main() {
     'partial install retries only missing dependencies and stays stopped',
     () async {
       await controller.refresh();
-      images.failId = 'android-proot-base';
+      images.failId = 'kernel';
       await controller.perform(EnvironmentTask.installKernel);
-      expect(runtime.kernel, isTrue);
+      expect(runtime.base, isTrue);
       expect(controller.baseReady, isFalse);
       images.failId = null;
       images.installs.clear();
       await controller.perform(EnvironmentTask.installKernel);
-      expect(images.installs, ['android-proot-base']);
+      expect(images.installs, ['kernel']);
       expect(controller.baseReady, isTrue);
       expect(runtime.starts, isEmpty);
     },

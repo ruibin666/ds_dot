@@ -1,0 +1,19 @@
+name: Source checks
+on:
+  pull_request:
+  push:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: dsh-cli/.node-version
+          cache: npm
+          cache-dependency-path: dsh-cli/package-lock.json
+      - run: npm --prefix dsh-cli ci
+      - run: node scripts/check.mjs

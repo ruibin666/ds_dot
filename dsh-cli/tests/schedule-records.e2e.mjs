@@ -5,15 +5,11 @@ import {join} from 'node:path'
 import test from 'node:test'
 import {EventInbox,openInbox} from '../../gateway/lib/event-inbox.js'
 
-test('calendar management upgrades a v13 account and keeps edits atomic and bot-scoped',async t=>{
+test('supported v27 calendar reopen keeps edits atomic and bot-scoped',async t=>{
   const accountDirectory=await mkdtemp(join(tmpdir(),'dot-calendar-'))
   t.after(()=>rm(accountDirectory,{recursive:true,force:true}))
   using db=openInbox(accountDirectory)
-  // A v13 fixture has no calendar tables, including the later reminder conditions.
-  const tables=db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND (name='schedules' OR name GLOB 'schedule_*')").all()
-  db.exec('PRAGMA foreign_keys=OFF')
-  for(const {name} of tables) db.exec('DROP TABLE "'+name+'"')
-  db.exec('PRAGMA user_version=13; PRAGMA foreign_keys=ON')
+  db.exec('PRAGMA user_version=27')
   const open=bot=>new EventInbox({accountDirectory,botDirectory:join(accountDirectory,'bots',bot)})
   using first=open('A'), second=open('B')
   assert.equal(db.prepare('PRAGMA user_version').get().user_version,27)
@@ -305,19 +301,17 @@ test('undated standing check retains one owner, survives restart, and stops afte
   assert.equal(db.prepare("select count(*) n from timers where status='scheduled'").get().n,0)
 })
 
-test('v16 migration preserves a pending changed-file delivery and its observation',async t=>{
-  const {checkSchema,deliverySchema}=await import('../../calendar/lib/schedule-checks.js')
+test('supported v27 reopen preserves a pending changed-file delivery and its observation',async t=>{
   const dir=await mkdtemp(join(tmpdir(),'dot-v16-'))
   t.after(()=>rm(dir,{recursive:true,force:true}))
   const owner={accountDirectory:dir,botDirectory:join(dir,'bots','A')}
   using db=openInbox(dir)
-  db.exec('DROP TABLE schedule_file_deliveries; DROP TABLE schedule_observations; DROP TABLE schedule_checks;')
-  db.exec(checkSchema+deliverySchema+'PRAGMA user_version=16;')
+  db.exec('PRAGMA user_version=27')
   db.prepare("INSERT INTO runs(id,bot_id,status,claimed_at) VALUES('legacy','A','running',?)").run(new Date().toISOString())
   db.exec("INSERT INTO schedules(id,account,bot,title,state,version,origin_run) VALUES('s','default','A','Hermes','active',1,'legacy')")
   db.exec("INSERT INTO schedule_actions VALUES('a','s','send report','later','recorded')")
   db.exec("INSERT INTO timers(id,account_id,bot_id,instruction,creation_key,timing,time_zone,due_at,status,created_at) VALUES('t','default','A','send','legacy','{}','UTC','then','scheduled','then')")
-  db.exec("INSERT INTO schedule_checks VALUES('a','t','Hermes.html','older',null,1)")
+  db.exec("INSERT INTO schedule_checks VALUES('a','t','Hermes.html','older',null,1,null)")
   db.exec("INSERT INTO schedule_observations VALUES('a','timer','then','changed','newer',null,null)")
   db.prepare("INSERT INTO schedule_file_deliveries VALUES('a','newer',?,null)").run(Buffer.from('observed revision'))
   using reopened=new EventInbox(owner)
@@ -459,7 +453,7 @@ test('future rule revision preserves the pre-cutover cursor, archives replaced p
   assert.deepEqual(db.prepare('pragma foreign_key_check').all(),[])
 })
 
-test('v19 migration attaches existing periods to the original rule without rearming timers',async t=>{
+test('supported v27 reopen preserves rule versions without rearming timers',async t=>{
   const dir=await mkdtemp(join(tmpdir(),'dot-rule-migrate-'))
   t.after(()=>rm(dir,{recursive:true,force:true}))
   const owner={accountDirectory:dir,botDirectory:join(dir,'bots','A')}
@@ -475,7 +469,7 @@ test('v19 migration attaches existing periods to the original rule without rearm
   }
   const select=()=>db.prepare('select * from schedule_periods order by due').all()
   const baseline=select()
-  db.exec('DROP TRIGGER assign_period_version; DROP TABLE schedule_period_versions; DROP TABLE schedule_replaced_periods; DROP TABLE schedule_rule_versions; PRAGMA user_version=19')
+  db.exec('PRAGMA user_version=27')
   using resumed=new EventInbox(owner)
   assert.deepEqual(select(),baseline)
   const {versions,periods}=resumed.schedules.call(null,'schedule_view',{id,section:'periods'}).recurrence
@@ -549,7 +543,7 @@ test('downtime reconciles moved and regular reminders together across a rule rev
   assert.deepEqual(db.prepare('pragma foreign_key_check').all(),[])
 })
 
-test('v20 recurring reminders keep their local-day expiry and original timer on upgrade',async t=>{
+test('supported v27 recurring reminders keep their local-day expiry and original timer on reopen',async t=>{
   const dir=await mkdtemp(join(tmpdir(),'dot-catch-up-migration-'))
   t.after(()=>rm(dir,{recursive:true,force:true}))
   const owner={accountDirectory:dir,botDirectory:join(dir,'bots','A')}
@@ -559,12 +553,12 @@ test('v20 recurring reminders keep their local-day expiry and original timer on 
   {
     using inbox=new EventInbox(owner)
     db.exec("INSERT INTO runs(id,bot_id,status,claimed_at) VALUES('origin','A','running','now')")
-    id=inbox.schedules.call('origin','schedule_create',{title:'Old reminder',operation:'legacy',
+    id=inbox.schedules.call('origin','schedule_create',{title:'Old reminder',operation:'legacy',catch_up:'same_day',
       recurrence:'DTSTART:20261123T010000Z\nRRULE:FREQ=WEEKLY',
       reminder:{instruction:'Read Hermes',timing:'Monday'}}).id
   }
   const before=db.prepare('SELECT * FROM schedule_periods WHERE schedule=?').all(id)
-  db.exec('DROP TABLE schedule_missed_periods; DROP TABLE schedule_catch_up; PRAGMA user_version=20')
+  db.exec('PRAGMA user_version=27')
   using upgraded=new EventInbox(owner)
   assert.deepEqual(db.prepare('SELECT * FROM schedule_periods WHERE schedule=?').all(id),before)
   assert.equal(upgraded.schedules.call(null,'schedule_view',{id}).recurrence.catch_up,'same_day')
@@ -862,7 +856,7 @@ test('weekly file delivery and conditional reminders follow the individual perio
   assert.equal(db.prepare('PRAGMA foreign_key_check').all().length,0)
 })
 
-test('v26 upgrade distinguishes a manually ended schedule from its naturally ended peer',async t=>{
+test('supported v27 reopen distinguishes manually and naturally ended schedules',async t=>{
   const dir=await mkdtemp(join(tmpdir(),'dot-ended-upgrade-'))
   t.after(()=>rm(dir,{recursive:true,force:true}))
   const owner={accountDirectory:dir,botDirectory:join(dir,'bots','A')}
@@ -878,10 +872,8 @@ test('v26 upgrade distinguishes a manually ended schedule from its naturally end
       period_actions:[{instruction:'Read',local_time:'09:00'},{instruction:'Remind',local_time:'16:00'}]}).id
     manual=create('manual');natural=create('natural')
     assert.equal(inbox.timers.fireDue(now+3600000),2)
-    // Reconstruct the v26 edit journal with the second action still armed.
-    db.prepare("UPDATE schedules SET state='ended' WHERE id=?").run(manual)
-    db.prepare('INSERT INTO schedule_changes VALUES(?,?,?,?,?)').run('origin','end',JSON.stringify(['schedule_edit',{state:'ended'}]),manual,'{}')
-    db.exec('DROP TABLE schedule_manual_ends; PRAGMA user_version=26')
+    inbox.schedules.call('origin','schedule_edit',{id:manual,version:1,operation:'end',state:'ended'})
+    db.exec('PRAGMA user_version=27')
   }
   using resumed=new EventInbox(owner)
   assert.deepEqual(db.prepare('SELECT schedule FROM schedule_manual_ends').all().map(r=>r.schedule),[manual])
@@ -974,5 +966,23 @@ for(const boundary of ['paused','cancelled','expired']){
     using reopened=new EventInbox(owner)
     assert.equal(db.prepare("SELECT count(*) n FROM timers WHERE status='scheduled'").get().n,0)
     assert.equal(reopened.outputs().length,0)
+  })
+}
+
+
+for (const version of [13,16,19,20,26]) {
+  test(`unsupported experimental v${version} fails closed without changing schema or records`, async t => {
+    const dir=await mkdtemp(join(tmpdir(),'dot-unsupported-'))
+    t.after(()=>rm(dir,{recursive:true,force:true}))
+    using db=openInbox(dir)
+    db.exec("INSERT INTO runs(id,bot_id,status,claimed_at) VALUES('retained','A','running','now')")
+    db.exec(`PRAGMA user_version=${version}`)
+    const schema=()=>db.prepare('SELECT type,name,sql FROM sqlite_schema ORDER BY type,name').all()
+    const records=()=>db.prepare('SELECT * FROM runs').all()
+    const beforeSchema=schema(), beforeRecords=records()
+    assert.throws(()=>new EventInbox({accountDirectory:dir,botDirectory:join(dir,'bots','A')}), /Unsupported inbox database version/)
+    assert.equal(db.prepare('PRAGMA user_version').get().user_version,version)
+    assert.deepEqual(schema(),beforeSchema)
+    assert.deepEqual(records(),beforeRecords)
   })
 }

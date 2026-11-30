@@ -106,12 +106,24 @@ export class RunWorkers {
 
 export function acquireBackgroundSlot(root: string, account: string, accountLimit = Number.MAX_SAFE_INTEGER) {
   const dir = join(root, 'accounts', account, 'background-slots')
+  const hostDir = join(root, 'background-slots')
   mkdirSync(dir, { recursive: true, mode: 0o700 })
+  mkdirSync(hostDir, { recursive: true, mode: 0o700 })
   const configured = Number(process.env.DS_DOT_MAX_BACKGROUND_RUNS)
   const limit = Number.isSafeInteger(configured) && configured > 0 ? configured : resolveWorkerExecutionMode() === 'worker_threads' ? 2 : 4
-  const cap = Math.min(limit, accountLimit)
-  for (let i = 0; i < cap; i++) {
-    const lock = tryLock(join(dir, `${i}.sqlite3`))
-    if (lock) return { [Symbol.dispose]: () => lock.close() }
+  for (let i = 0; i < Math.min(limit, accountLimit); i++) {
+    const accountLock = tryLock(join(dir, `${i}.sqlite3`))
+    if (!accountLock) continue
+    try {
+      for (let j = 0; j < limit; j++) {
+        const hostLock = tryLock(join(hostDir, `${j}.sqlite3`))
+        if (hostLock) return { [Symbol.dispose]: () => { try { hostLock.close() } finally { accountLock.close() } } }
+      }
+    } catch (error) {
+      accountLock.close()
+      throw error
+    }
+    accountLock.close()
+    return
   }
 }

@@ -142,7 +142,8 @@ test('Gateway Admin Accounts & Multi-Tenant Policy APIs E2E', async (t) => {
     if (m) urls.push(`http://127.0.0.1:${m[1]}`)
   }
   try {
-    await startGateway(workers, root, 0, initializeProductState, emptyHistory, noopAttachments, 0)
+    const service = await startGateway(workers, root, 0, initializeProductState, emptyHistory, noopAttachments, 0)
+    t.after(() => service.close())
   } finally {
     console.log = origLog
   }

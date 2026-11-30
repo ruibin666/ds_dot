@@ -45,7 +45,7 @@ it('routes Web backend paths without discarding attachment limits or replacing t
     .toBe('@deepseek-ai/dsh-api-workspace-controller')
 })
 
-it('fills legacy official Flash vision metadata without changing explicit or third-party routes', async () => {
+it('preserves provider model metadata while applying account storage paths', async () => {
   const { entries } = await profileEntries('headless')
   const effective = entries({ id: 'llm-pi-ai', config: { providers: {
     'deepseek-chat-api': { api: 'openai-completions', baseURL: 'https://api.deepseek.com', models: [{ id: 'deepseek-flash' }] },
@@ -53,7 +53,7 @@ it('fills legacy official Flash vision metadata without changing explicit or thi
     other: { api: 'openai-completions', baseURL: 'https://example.com', models: [{ id: 'deepseek-flash' }] },
   } } })
   const providers = effective.find(entry => entry.id === 'llm-pi-ai')?.config.providers
-  expect(providers['deepseek-chat-api'].models[0].input).toEqual(['text', 'image'])
+  expect(providers['deepseek-chat-api'].models[0]).toEqual({ id: 'deepseek-flash' })
   expect(providers.explicit.models[0].input).toEqual(['text'])
   expect(providers.other.models[0].input).toBeUndefined()
 })

@@ -127,6 +127,7 @@ export async function buildForegroundResponse(options: {
 
   return {
     isOnboardingGreeting: first.type === 'onboarding.greeting',
+    isProactiveCheck: inbox.isProactiveCheck(first),
     ...(scheduled
       ? {
           ongoingFollowup: !!(first.payload.facts as { observation?: { check_interval_seconds?: number } })?.observation?.check_interval_seconds,

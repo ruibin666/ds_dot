@@ -44,11 +44,18 @@ android {
         }
     }
 
+    signingConfigs {
+        create("production") {
+            storeFile = System.getenv("DS_DOT_ANDROID_KEYSTORE")?.let { file(it) }
+            storePassword = System.getenv("DS_DOT_ANDROID_STORE_PASSWORD")
+            keyAlias = System.getenv("DS_DOT_ANDROID_KEY_ALIAS")
+            keyPassword = System.getenv("DS_DOT_ANDROID_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("production")
         }
     }
 }
@@ -67,4 +74,14 @@ dependencies {
     implementation(project(":pa-phone-control"))
     implementation(project(":pa-xfce-control"))
     implementation(project(":pa-device-bridge"))
+}
+
+// Debug builds remain usable without production secrets. Release never falls back.
+gradle.taskGraph.whenReady {
+    if (allTasks.any { it.project == project && it.name.contains("Release") }) {
+        for (name in listOf("DS_DOT_ANDROID_KEYSTORE", "DS_DOT_ANDROID_STORE_PASSWORD",
+                            "DS_DOT_ANDROID_KEY_ALIAS", "DS_DOT_ANDROID_KEY_PASSWORD")) {
+            require(!System.getenv(name).isNullOrBlank()) { "Missing release signing setting: $name" }
+        }
+    }
 }

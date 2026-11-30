@@ -1,4 +1,4 @@
-import { readdir, lstat } from 'node:fs/promises'
+import { opendir, lstat } from 'node:fs/promises'
 import { closeSync, constants, fstatSync, lstatSync, openSync, createReadStream, realpathSync, unlinkSync } from 'node:fs'
 import { extname, join, relative, resolve, sep } from 'node:path'
 import type { HistoryReader } from './history.ts'
@@ -17,6 +17,9 @@ export type LibraryFileItem = {
   attachment_id?: string
   sha256?: string
 }
+
+export class LibraryLimitError extends Error {}
+const MAX_LIBRARY_ITEMS = 10000
 
 const IGNORED_DIRS = new Set(['.git', 'node_modules', '.DS_Store', 'dist', 'build', '.cache'])
 
@@ -93,18 +96,21 @@ async function scanWorkspace(root: string, account: string): Promise<LibraryFile
   const base = safeWorkspacePath(root, account, '.')
   if (!base) return []
   const items: LibraryFileItem[] = []
-  const walk = async (dir: string): Promise<void> => {
+  let visited = 0
+  const walk = async (dir: string, depth = 0): Promise<void> => {
+    if (depth > 32) throw new LibraryLimitError('library_too_large')
     let entries
     try {
-      entries = await readdir(dir, { withFileTypes: true })
+      entries = await opendir(dir)
     } catch {
       return
     }
-    for (const entry of entries) {
+    for await (const entry of entries) {
+      if (++visited > MAX_LIBRARY_ITEMS) throw new LibraryLimitError('library_too_large')
       if (entry.name.startsWith('.') || IGNORED_DIRS.has(entry.name) || entry.isSymbolicLink()) continue
       const full = join(dir, entry.name)
       if (entry.isDirectory()) {
-        await walk(full)
+        await walk(full, depth + 1)
       } else if (entry.isFile()) {
         try {
           const st = await lstat(full)
@@ -148,6 +154,7 @@ export async function listLibraryFiles(
       for (const att of msg.attachments) {
         if (seenAttachments.has(att.attachment_id)) continue
         seenAttachments.add(att.attachment_id)
+        if (attachmentItems.length + workspaceItems.length >= MAX_LIBRARY_ITEMS) throw new LibraryLimitError('library_too_large')
         attachmentItems.push({
           id: `att:${att.attachment_id}`,
           name: att.name,

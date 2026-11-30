@@ -22,7 +22,7 @@ test('CLI publishes one interim receipt at the deadline and finishes the same fo
       const chunks=[]
       for await(const chunk of req) chunks.push(chunk)
       const body=Buffer.concat(chunks)
-      if(JSON.parse(body).tools?.some(tool=>tool.name==='handoff')){
+      if(JSON.parse(body).tools?.some(tool=>tool.name==='start_background_task')){
         requests++
         await release.promise
       }
@@ -36,6 +36,7 @@ test('CLI publishes one interim receipt at the deadline and finishes the same fo
   const bin=process.env.DOT_PROGRESS_TEST_CLI ?? fileURLToPath(new URL('../bin/ds-dot',import.meta.url))
   const invoke=text=>spawn(bin,['headless','--json',text],{env})
   t.after(async()=>{release.resolve();proxy.closeAllConnections();proxy.close();await mock.close();await rm(root,{recursive:true,force:true})})
+  const startedAt=Date.now()
   const child=invoke('慢请求')
   const closed=once(child,'close')
   let stdout='',stderr=''
@@ -49,14 +50,14 @@ test('CLI publishes one interim receipt at the deadline and finishes the same fo
   assert.equal(stderr.match(/"type":"progress"/g).length,1)
   const final=JSON.parse(stdout)
   assert.equal(final.output_group.run_id,receipt.run_id)
-  assert.equal(final.text,'ack')
+  assert.equal(final.text,'完成')
   using inbox=new EventInbox(owner)
   const slow=inbox.progressReceipt(receipt.run_id)
   assert.equal(slow.text,receipt.text)
   const state=inbox.loopState(receipt.run_id,8,30000)
   assert.equal(state.evidence.stop,'model_finished')
   assert.equal(state.rounds,1)
-  assert.ok(Date.parse(slow.published_at)>=state.deadline)
+  assert.ok(Date.parse(slow.published_at) >= startedAt + 3000, 'holding reply must wait for the configured delay')
   const fast=invoke('快请求');let fastOut='',fastErr=''
   fast.stdout.on('data',b=>{fastOut+=b});fast.stderr.on('data',b=>{fastErr+=b})
   assert.equal((await once(fast,'close'))[0],0,fastErr)

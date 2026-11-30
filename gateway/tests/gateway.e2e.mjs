@@ -102,7 +102,15 @@ test('HTTP contract for all four Gateway endpoints', async t => {
   for (const state of ['live', 'ready']) {
     const result = await a.request('/health/' + state + '?probe=1')
     assert.equal(result.status, 200)
-    assert.deepEqual(result.body, { status: state })
+    if (state === 'ready') {
+      const { last_success_at, ...queue } = result.body.queue
+      assert.equal(typeof last_success_at, 'number')
+      assert.ok(last_success_at > 0 && last_success_at <= Date.now())
+      assert.deepEqual(result.body, { status: state, queue: { ...queue, last_success_at } })
+      assert.deepEqual(queue, { ready: true, failures: 0, consecutive_failures: 0 })
+    } else {
+      assert.deepEqual(result.body, { status: state })
+    }
   }
   assert.equal((await a.login()).status, 401)
 })
@@ -227,10 +235,10 @@ test('me follows the session owner when the default login account changes', asyn
     const second = await a.request(mePath, { token: secondLogin.body.access_token })
     assert.equal(second.status, 200)
     assert.deepEqual(original.body, { instance_id: original.body.instance_id, account_id: 'default', username: 'admin',
-      display_name: 'admin', avatar_url: null, role: 'admin', bot: { id: original.body.bot.id, display_name: 'Dot', avatar_url: null } })
+      display_name: 'admin', avatar_url: null, role: 'admin', bot: { id: original.body.bot.id, display_name: '', avatar_url: null } })
     assert.notEqual(original.body.bot.id, second.body.bot.id)
     assert.deepEqual(second.body, { instance_id: original.body.instance_id, account_id: 'second', username: 'second',
-      display_name: 'Second', avatar_url: 'https://example.invalid/second.png', role: 'admin', bot: { id: second.body.bot.id, display_name: 'Dot', avatar_url: 'https://example.invalid/dot.png' } })
+      display_name: 'Second', avatar_url: 'https://example.invalid/second.png', role: 'admin', bot: { id: second.body.bot.id, display_name: '', avatar_url: 'https://example.invalid/dot.png' } })
     const originalAfterSwitch = { ...original, body: { ...original.body, role: 'member' } }
     assert.deepEqual(await a.request(mePath, { token }), originalAfterSwitch)
     await a.stop()

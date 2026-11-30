@@ -504,66 +504,70 @@ class _ChatPageState extends State<ChatPage> with WidgetsBindingObserver {
   }
 
   Future<void> _openBotMenu() async {
-    FocusScope.of(context).unfocus();
-    final box = _botHeaderKey.currentContext!.findRenderObject() as RenderBox;
-    final top = box.localToGlobal(Offset.zero).dy + box.size.height + 8;
-    final colors = ChatPalette.of(context);
-    final computerState = _readComputerState();
-    final selected = await showGeneralDialog<String>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: tr('关闭 Bot 菜单'),
-      barrierColor: const Color(0x52000000),
-      transitionDuration: const Duration(milliseconds: 320),
-      transitionBuilder: chatTransition,
-      pageBuilder: (dialog, _, _) => Align(
-        alignment: Alignment.topCenter,
-        child: Padding(
-          padding: EdgeInsets.only(top: top, left: 16, right: 16),
-          child: Material(
-            color: colors.input,
-            elevation: 16,
-            shadowColor: const Color(0x66000000),
-            borderRadius: BorderRadius.circular(16),
-            clipBehavior: Clip.antiAlias,
-            child: SizedBox(
-              width: 280,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SettingsRow(
-                      icon: 'pencil-simple',
-                      label: tr("{arg0}的资料", [_botName]),
-                      showChevron: false,
-                      onTap: () => Navigator.of(dialog).pop('edit'),
-                    ),
-                    FutureBuilder<String>(
-                      future: computerState,
-                      builder: (context, snapshot) => SettingsRow(
-                        icon: 'monitor',
-                        label: tr("{arg0}的电脑", [_botName]),
-                        value: snapshot.data ?? '…',
+    _setComposerEnabled(false);
+    try {
+      final box = _botHeaderKey.currentContext!.findRenderObject() as RenderBox;
+      final top = box.localToGlobal(Offset.zero).dy + box.size.height + 8;
+      final colors = ChatPalette.of(context);
+      final computerState = _readComputerState();
+      final selected = await showGeneralDialog<String>(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel: tr('关闭 Bot 菜单'),
+        barrierColor: const Color(0x52000000),
+        transitionDuration: const Duration(milliseconds: 320),
+        transitionBuilder: chatTransition,
+        pageBuilder: (dialog, _, _) => Align(
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: EdgeInsets.only(top: top, left: 16, right: 16),
+            child: Material(
+              color: colors.input,
+              elevation: 16,
+              shadowColor: const Color(0x66000000),
+              borderRadius: BorderRadius.circular(16),
+              clipBehavior: Clip.antiAlias,
+              child: SizedBox(
+                width: 280,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SettingsRow(
+                        icon: 'pencil-simple',
+                        label: tr("{arg0}的资料", [_botName]),
                         showChevron: false,
-                        onTap: () => Navigator.of(dialog).pop('computer'),
+                        onTap: () => Navigator.of(dialog).pop('edit'),
                       ),
-                    ),
-                  ],
+                      FutureBuilder<String>(
+                        future: computerState,
+                        builder: (context, snapshot) => SettingsRow(
+                          icon: 'monitor',
+                          label: tr("{arg0}的电脑", [_botName]),
+                          value: snapshot.data ?? '…',
+                          showChevron: false,
+                          onTap: () => Navigator.of(dialog).pop('computer'),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
-    if (!mounted) return;
-    if (selected == 'edit') {
-      await _openProfile();
-    } else if (selected == 'computer') {
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(builder: (_) => const CloudComputerPage()),
       );
+      if (!mounted) return;
+      if (selected == 'edit') {
+        await _openProfile();
+      } else if (selected == 'computer') {
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(builder: (_) => const CloudComputerPage()),
+        );
+      }
+    } finally {
+      if (mounted) _setComposerEnabled(_tab == AppTab.chat);
     }
   }
 

@@ -56,7 +56,8 @@ async function setupGateway(t, handler, extraEnv = {}) {
       const bytes = Buffer.from(await upstream.arrayBuffer())
       res.writeHead(upstream.status, { 'content-type': upstream.headers.get('content-type') || 'application/json' })
       res.end(bytes)
-    } catch {
+    } catch (error) {
+      console.error(error)
       res.destroy()
     }
   })
@@ -290,17 +291,19 @@ test('Pipeline 2 same-turn parallel start_background_task + send_message, and Pi
   assert.equal(inbox.receipt(resultEvent.id).output_decision, 'published')
 })
 
-test('Pipeline 3 callback allows Pipeline 2 to stay naturally silent when no user message is needed', { timeout: 60000 }, async t => {
+test('Pipeline 3 callback honors an explicit silent decision without publishing internal text', { timeout: 60000 }, async t => {
   const { owner, base, headers, send } = await setupGateway(t, async wire => {
     const toolNames = (wire.tools ?? []).map(tool => tool.name)
     const isPipeline2 = toolNames.includes('start_background_task') && toolNames.includes('send_message')
     const cb = currentCallback(wire)
 
     if (isPipeline2 && cb) {
-      // Natural silence: finish without calling send_message (plain internal thought stays silent)
+      assert.ok(toolNames.includes('finish_quietly'))
+      // Explicit silence must remain silent even when the model has internal explanatory text.
       return {
-        sequence: ['success'],
-        successText: '归档已完成，无需打扰用户。',
+        sequence: ['tool_call_success'],
+        toolName: 'finish_quietly',
+        toolArguments: JSON.stringify({reason: '归档已完成，无需打扰用户。'}),
       }
     }
 
@@ -371,7 +374,22 @@ test('parked Bash approval survives a Gateway restart and runs once after indepe
   const api = await setupGateway(t, async wire => {
     const events = currentEvents(wire).map(event => event.text)
     if (events.includes('Independent B')) {
-      assert.doesNotMatch(JSON.stringify(wire.messages), /Original A|approval-count\.txt/)
+      // Pending approval metadata is intentionally visible for conversational approval.
+      // The suspended execution's input and tool transcript must remain isolated.
+      const isolated = wire.messages.map(message => ({...message, content: message.content.map(block => {
+        if (block.type !== 'text') return block
+        try {
+          const envelope = JSON.parse(block.text)
+          if (envelope.pending_user_requests) {
+            assert.equal(envelope.pending_user_requests.length, 1)
+            assert.match(envelope.pending_user_requests[0].prompt, /approval-count\.txt/)
+            const {pending_user_requests, ...context} = envelope
+            return {...block, text: JSON.stringify(context)}
+          }
+        } catch (error) { if (!(error instanceof SyntaxError)) throw error }
+        return block
+      })}))
+      assert.doesNotMatch(JSON.stringify(isolated), /Original A|approval-count\.txt/)
       return reply('Answer B')
     }
     if (JSON.stringify(wire.messages).includes('BASH-RECEIPT')) return reply('Answer A')
@@ -619,8 +637,8 @@ test('changed scope retires the old command and another event cannot approve it'
   assert.throws(()=>inbox.interactions.reply(change.run,request.id,a.event))
   assert.throws(()=>inbox.interactions.reply(change.run,request.id,change.event))
   assert.equal(inbox.approvals.get(request.id).status,'pending')
-  inbox.interactions.reply(change.run,request.id,change.event,true)
-  inbox.interactions.reply(change.run,request.id,change.event,true)
+  inbox.interactions.reply(change.run,request.id,change.event,'denied')
+  inbox.interactions.reply(change.run,request.id,change.event,'denied')
   assert.equal(inbox.approvals.get(request.id).status,'denied')
   assert.equal(inbox.approvals.continuation(a.run).decision,'denied')
   assert.equal(inbox.list().filter(e=>e.type==='approval.resolved').length,1)

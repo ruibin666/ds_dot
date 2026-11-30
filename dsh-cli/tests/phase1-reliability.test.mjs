@@ -142,3 +142,17 @@ test('notification replay repairs stale cursor and epoch while preserving stable
   assert.equal(reconnect.filter(e => e.event === 'outbox').length, 0)
   assert.equal(capture(0).find(e => e.event === 'outbox').data.group_id, delivered.group_id)
 })
+
+
+test('background worker capacity is shared across accounts and released on disposal', t => {
+  const root = temporary(t)
+  const previous = process.env.DS_DOT_MAX_BACKGROUND_RUNS
+  process.env.DS_DOT_MAX_BACKGROUND_RUNS = '1'
+  t.after(() => { if (previous === undefined) delete process.env.DS_DOT_MAX_BACKGROUND_RUNS; else process.env.DS_DOT_MAX_BACKGROUND_RUNS = previous })
+  const first = acquireBackgroundSlot(root, 'alice', 1)
+  assert.ok(first)
+  try { assert.equal(acquireBackgroundSlot(root, 'bob', 1), undefined) }
+  finally { first[Symbol.dispose]() }
+  using second = acquireBackgroundSlot(root, 'bob', 1)
+  assert.ok(second)
+})

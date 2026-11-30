@@ -405,7 +405,7 @@ export function botMemory(accountDirectory: string, bot: string, limit = 2200) {
     return snapshot(commitEntriesAndSummary(parent, nextEntries, summary, now, message, op))
   }
 
-  function rebuildSummary(operation: string, customSummary?: string): BotMemorySnapshot {
+  function rebuildSummary(operation: string, customSummary?: string, expectedRevision?: string): BotMemorySnapshot {
     if (!operation) throw Error('invalid_memory_edit')
     init()
     const op = 'refs/operations/' + digest(JSON.stringify([bot, 'rebuild_summary', operation]))
@@ -413,6 +413,7 @@ export function botMemory(accountDirectory: string, bot: string, limit = 2200) {
     if (prior) return snapshot(prior)
     const parent = ref(head)
     const current = snapshot(parent)
+    if (expectedRevision !== undefined && current.revision !== expectedRevision) throw Error('version_conflict')
     const summary =
       typeof customSummary === 'string' && customSummary.trim()
         ? truncateChars(customSummary.trim(), limit)
@@ -426,6 +427,7 @@ export function botMemory(accountDirectory: string, bot: string, limit = 2200) {
     operations: BotMemoryOperation[],
     customSummary: string | undefined,
     operation: string,
+    expectedRevision?: string,
   ): BotMemorySnapshot {
     if (!operation || !Array.isArray(operations)) throw Error('invalid_memory_edit')
     init()
@@ -434,6 +436,7 @@ export function botMemory(accountDirectory: string, bot: string, limit = 2200) {
     if (prior) return snapshot(prior)
     const parent = ref(head)
     const current = snapshot(parent)
+    if (expectedRevision !== undefined && current.revision !== expectedRevision) throw Error('version_conflict')
     const now = new Date().toISOString()
     let nextEntries = [...current.entries]
 

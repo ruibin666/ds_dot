@@ -583,18 +583,19 @@ class ImageManager {
       }
       if (!status.running) await _controller.stopAndWait();
     } else {
-      final currentDir = Directory('${slotRoot.path}/current');
-      final previousDir = Directory('${slotRoot.path}/previous');
-      if (previousDir.existsSync()) previousDir.deleteSync(recursive: true);
-      if (currentDir.existsSync()) currentDir.renameSync(previousDir.path);
-      try {
-        stagingDir.renameSync(currentDir.path);
-      } catch (_) {
-        if (previousDir.existsSync()) previousDir.renameSync(currentDir.path);
-        rethrow;
+      final status = await _controller.getStatus();
+      await _controller.stopAndWait();
+      await _controller.activateKernel(
+        stagingDir.path,
+        artifact,
+        manifest,
+        status.running,
+        slot: 'rootfs',
+        baseRootfs: true,
+      );
+      if (status.running) {
+        await _controller.startProfile(RuntimeProfile.linuxCli);
       }
-      File('${slotRoot.path}/version.txt')
-          .writeAsStringSync('${artifact.version}\n', flush: true);
     }
     onStageProgress?.call(1);
     onProgress?.call(

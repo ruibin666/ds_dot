@@ -1,13 +1,15 @@
 services:
   personal-agent-xfce:
+    platform: linux/arm64
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        NODE_SHA256: ${DS_DOT_NODE_ARM64_SHA256:?Set the reviewed Node linux-arm64 SHA256}
     container_name: personal-agent-xfce
     restart: unless-stopped
     ports:
-      - "127.0.0.1:3090:3090"
-      - "3091:3091"
+      - "127.0.0.1:3091:3091"
       - "127.0.0.1:6080:6080"
     volumes:
       # Mount staged kernel bundle from `npm --prefix dsh-cli run build:mobile-kernel`

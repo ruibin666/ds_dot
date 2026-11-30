@@ -1,3 +1,4 @@
+import 'package:personal_agent_mobile/gateway/gateway.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personal_agent_mobile/device_bridge/device_bridge_controller.dart';
@@ -11,6 +12,11 @@ import 'package:personal_agent_mobile/settings/pages/system_permissions_page.dar
 import 'package:personal_agent_mobile/settings/runtime_environment_controller.dart';
 import 'package:personal_agent_mobile/settings/settings_gateway_controllers.dart';
 import 'package:personal_agent_mobile/settings/settings_page.dart';
+
+class _ModelClient extends GatewayClient {
+  @override
+  Future<Map<String,dynamic>> readModelProviders() async => {'activeProviderId':'deepseek-account','activeModel':'deepseek-flash'};
+}
 
 class _FakeDeepSeekController extends DeepSeekAccountController {
   _FakeDeepSeekController(this._fake);
@@ -46,16 +52,15 @@ void main() {
     );
     await tester.pump();
     expect(find.text('设置'), findsOneWidget);
-    expect(find.text('未连接账户'), findsOneWidget);
+    expect(find.text('个人资料'), findsOneWidget);
     for (final label in const [
       '模型服务',
       '运行环境',
-      '模型权限',
+      '操作权限',
       '通知与提醒',
-      '系统权限',
-      '后台优化',
+      '权限与后台',
       '外观',
-      '关于',
+      '系统',
     ]) {
       await tester.scrollUntilVisible(
         find.text(label),
@@ -78,14 +83,14 @@ void main() {
     );
     await tester.pump();
     await tester.scrollUntilVisible(
-      find.text('关于'),
+      find.text('系统'),
       100,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.text('外观'));
     await tester.pumpAndSettle();
     expect(find.text('主题'), findsOneWidget);
-    expect(find.text('浅色'), findsOneWidget);
+    expect(find.text('跟随系统'), findsOneWidget);
     await tester.tap(find.byTooltip('返回'));
     await tester.pumpAndSettle();
     expect(find.text('设置'), findsOneWidget);
@@ -113,7 +118,7 @@ void main() {
       });
 
       await tester.pumpWidget(
-        MaterialApp(home: ModelServicePage(deepseekController: ds)),
+        MaterialApp(home: ModelServicePage(deepseekController: ds, client: _ModelClient())),
       );
       await tester.pumpAndSettle();
 
@@ -136,14 +141,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('运行环境'), findsOneWidget);
-    expect(find.text('本地'), findsOneWidget);
-    expect(find.text('本体'), findsOneWidget);
-    expect(find.text('未安装'), findsOneWidget);
-    expect(find.text('扩展'), findsOneWidget);
-    expect(find.text('需先装本体'), findsOneWidget);
-    expect(find.text('云端'), findsOneWidget);
-    expect(find.text('云端协同'), findsOneWidget);
-    expect(find.text('未开放'), findsOneWidget);
+    expect(find.text('本地引擎'), findsOneWidget);
+    expect(find.text('未就绪'), findsNWidgets(2));
+    expect(find.text('电脑桌面（XFCE）'), findsOneWidget);
+    expect(find.text('引擎更新'), findsOneWidget);
+    expect(find.text('桌面更新'), findsOneWidget);
+    expect(find.text('云端协同'), findsNothing);
   });
 
   testWidgets('notifications page defaults to 适中 and progressively discloses', (
@@ -186,7 +189,8 @@ void main() {
     expect(find.text('系统通知'), findsOneWidget);
     expect(find.text('主动程度'), findsOneWidget);
     expect(find.text('适中'), findsOneWidget);
-    expect(find.text('23:00–07:00'), findsOneWidget);
+    expect(find.text('23:00'), findsOneWidget);
+    expect(find.text('07:00'), findsOneWidget);
 
     // Selecting 高 updates maxDailyProactive to 10 via centered card dialog.
     await tester.tap(find.text('主动程度'));

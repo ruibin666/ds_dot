@@ -186,16 +186,35 @@ void main() {
       await tester.pump();
       expect(tester.getTopLeft(composer), before);
       expect(find.byType(TypingIndicator), findsOneWidget);
-      expect(find.ancestor(of: find.byType(TypingIndicator), matching: find.byType(ListView)), findsOneWidget);
-      expect(find.descendant(of: find.byKey(const ValueKey('receipt-lane')), matching: find.byType(TypingIndicator)), findsNothing);
-      final typingRow = tester.getRect(find.byKey(const ValueKey('typing-bubble')));
+      expect(
+        find.ancestor(
+          of: find.byType(TypingIndicator),
+          matching: find.byType(ListView),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('receipt-lane')),
+          matching: find.byType(TypingIndicator),
+        ),
+        findsNothing,
+      );
+      final typingRow = tester.getRect(
+        find.byKey(const ValueKey('typing-bubble')),
+      );
       final lane = tester.getRect(find.byKey(const ValueKey('receipt-lane')));
       expect(typingRow.bottom, closeTo(lane.top, 1));
       expect(find.byType(TypingDots), findsOneWidget);
       expect(find.byType(ChatSkeleton), findsNothing);
-      final indicator = find.descendant(of: find.byType(TypingIndicator), matching: find.byType(Container));
+      final indicator = find.descendant(
+        of: find.byType(TypingIndicator),
+        matching: find.byType(Container),
+      );
       expect(tester.getSize(indicator.first), const Size(64, 40));
-      client.events.add(const GatewayStreamEvent(type: 'typing', payload: {'active': false}));
+      client.events.add(
+        const GatewayStreamEvent(type: 'typing', payload: {'active': false}),
+      );
       await tester.pump();
       expect(find.byType(TypingIndicator), findsNothing);
       expect(tester.getTopLeft(composer), before);
@@ -205,12 +224,31 @@ void main() {
     },
   );
 
-  testWidgets('pending approval keeps the ordinary chat composer available', (tester) async {
+  testWidgets('pending approval keeps the ordinary chat composer available', (
+    tester,
+  ) async {
     final dir = Directory.systemTemp.createTempSync('chat-approval-');
     final client = ApprovalFixtureClient();
-    await tester.pumpWidget(MaterialApp(home: ChatPage(client: client, storageDirectory: dir, localAutoConnect: (_) async => true)));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ChatPage(
+          client: client,
+          storageDirectory: dir,
+          localAutoConnect: (_) async => true,
+        ),
+      ),
+    );
     await settleUntil(tester, () => client.events.hasListener);
-    client.events.add(const GatewayStreamEvent(type: 'approvals', payload: {'items': [{'id': 'pending'}]}));
+    client.events.add(
+      const GatewayStreamEvent(
+        type: 'approvals',
+        payload: {
+          'items': [
+            {'id': 'pending'},
+          ],
+        },
+      ),
+    );
     await tester.pump();
     expect(find.byType(TextField), findsOneWidget);
     expect(find.text('批准执行'), findsNothing);
@@ -221,7 +259,7 @@ void main() {
   });
 
   testWidgets(
-    'sidebar clears editor focus without restoring keyboard on close',
+    'Bot menu clears editor focus without restoring keyboard on close',
     (tester) async {
       final dir = Directory.systemTemp.createTempSync('chat-drawer-');
       final client = ChatFixtureClient();
@@ -244,13 +282,15 @@ void main() {
       await tester.pump();
       final focus = tester.widget<TextField>(find.byType(TextField)).focusNode!;
       expect(focus.hasFocus, isTrue);
-      await tester.tap(find.byTooltip('侧边栏'));
+      await tester.tap(find.bySemanticsLabel('Dot，打开菜单'));
       await tester.pumpAndSettle();
       expect(focus.hasFocus, isFalse);
-      expect(focus.canRequestFocus, isFalse);
-      final scaffold = tester.state<ScaffoldState>(find.byType(Scaffold));
-      expect(scaffold.isDrawerOpen, isTrue);
-      scaffold.closeDrawer();
+      expect(
+        ModalRoute.of(tester.element(find.byType(TextField)))!.isCurrent,
+        isFalse,
+      );
+      expect(find.text('Dot的资料'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Dot的资料'))).pop();
       await tester.pumpAndSettle();
       expect(focus.hasFocus, isFalse);
       expect(focus.canRequestFocus, isTrue);
@@ -414,7 +454,7 @@ void main() {
       closeTo(8, 1),
     );
     // Selecting a menu entry still works at the new position.
-    await tester.tap(find.descendant(of: menu, matching: find.text('插件')));
+    await tester.tap(find.descendant(of: menu, matching: find.text('文件')));
     await tester.pumpAndSettle();
     expect(menu, findsNothing);
     await tester.pumpWidget(const SizedBox());

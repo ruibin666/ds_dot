@@ -54,3 +54,19 @@ test('default budget counts all 2200 Unicode code points',t=>{
   assert.throws(()=>memory.update({action:'replace',old_text:text,text:text+'甲',revision:first.revision},'too-big'),/over_limit_by_1/)
   assert.deepEqual(botMemory(account,'Dot').read(),first)
 })
+
+
+test('model-generated edits reject stale revisions without overwriting concurrent memory', t => {
+  const root = mkdtempSync(join(tmpdir(), 'bot-memory-generated-'))
+  t.after(() => rmSync(root, {recursive: true, force: true}))
+  const memory = botMemory(root, 'Dot')
+  const first = memory.addEntry({text: 'Use metric units.'}, 'first')
+  const next = memory.addEntry({text: 'Include the date.'}, 'second')
+  assert.throws(() => memory.rebuildSummary('stale', first.content, first.revision), /version_conflict/)
+  assert.throws(() => memory.applyBatch([], first.content, 'stale-batch', first.revision), /version_conflict/)
+  assert.deepEqual(memory.read(), next)
+  const rebuilt = memory.rebuildSummary('fresh', 'Use metric units and include the date.', next.revision)
+  assert.equal(rebuilt.entries.length, 2)
+  assert.equal(rebuilt.content, 'Use metric units and include the date.')
+  assert.deepEqual(memory.rebuildSummary('fresh', rebuilt.content, next.revision), rebuilt)
+})

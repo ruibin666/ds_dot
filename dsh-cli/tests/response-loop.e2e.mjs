@@ -45,7 +45,7 @@ for(const scenario of ['recover','round_limit','default_limit','deadline_exhaust
     let rounds=0,wrapups=0
     const tool=(index,name,args)=>({type:'block-end',index,block:{type:'tool-call',id:'c'+rounds+index,name,arguments:JSON.stringify(args)}})
     const reply='我来核对这份资料。'
-    const llm={async *stream(req){
+    const llm={providerRetryPolicy:()=>({mode:'normal',maxRetries:0,retryableCodes:[],maxDelayMs:0,initialDelayMs:0,jitterRatio:0}),async *stream(req){
       const names=req.tools.map(t=>t.name)
       if(names.length===1){
         assert.deepEqual(names,['send_message'])
@@ -216,7 +216,7 @@ test('interrupted calendar action keeps its unknown outcome through an Outbox re
     seal:(v,e)=>reopened.sealResponse(run,v,e),save:m=>reopened.saveComposition(run,m),defer:()=>reopened.deferComposition(run),
     publish:(v,session_id,m)=>reopened.publishResponse(run,v,{session_id,text:m.join('\n\n')},{version:1,messages:m})}
   const requests=[]
-  const llm={async *stream(req){
+  const llm={providerRetryPolicy:()=>({mode:'normal',maxRetries:0,retryableCodes:[],maxDelayMs:0,initialDelayMs:0,jitterRatio:0}),async *stream(req){
     requests.push(req)
     assert.match(JSON.stringify(req.messages),/unknown/)
     yield {type:'block-end',index:0,block:{type:'tool-call',id:'out',name:'send_message',arguments:JSON.stringify({messages:['结果待核实。'],done:true})}}

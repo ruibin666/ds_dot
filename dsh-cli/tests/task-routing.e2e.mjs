@@ -96,7 +96,9 @@ for(const surface of ['CLI','Gateway']) for(const timing of ['after','before']) 
             } else options={sequence:['success'],successText:'A 完成'}
           } else {
             startedB.resolve();await releaseB.promise
-            options={sequence:['success'],successText:'B 完成'}
+            options=transcript.includes('End this execution now.')
+              ? {sequence:['success'],successText:'B 完成'}
+              : {sequence:['tool_call_success'],toolName:'task_checkpoint',toolArguments:JSON.stringify({kind:'complete',text:'B 完成'})}
           }
         }
         const model=await startMockLlmServer(options)

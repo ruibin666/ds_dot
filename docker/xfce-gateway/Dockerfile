@@ -15,12 +15,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     xfce4 xfce4-terminal tigervnc-standalone-server novnc websockify xdotool \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Node.js 24 LTS (matching dsh-cli engines >=24.9.0)
-ARG NODE_VERSION=24.22.1
+# Match the repository Node version; require a reviewed upstream checksum.
+ARG NODE_VERSION=26.0.0
+ARG NODE_SHA256
 RUN ARCH="$(dpkg --print-architecture)" \
     && case "$ARCH" in amd64) NARCH=x64 ;; arm64) NARCH=arm64 ;; *) exit 1 ;; esac \
-    && curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${NARCH}.tar.xz" \
-      | tar -xJ -C /usr/local --strip-components=1
+    && test -n "$NODE_SHA256" \
+    && curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${NARCH}.tar.xz" -o /tmp/node.tar.xz \
+    && echo "$NODE_SHA256  /tmp/node.tar.xz" | sha256sum -c - \
+    && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
+    && rm /tmp/node.tar.xz
 
 WORKDIR /opt/dsh-kernel
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh

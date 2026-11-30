@@ -374,7 +374,7 @@ void main() {
     () async {
       await messaging.connect();
       fixture.loseSubmitResponse = true;
-      fixture.submissionState = 'processing';
+      fixture.submissionState = 'unconfirmed';
       final oldId = (await messaging.send('old'))!;
       expect(messaging.pending.single.clientMessageId, oldId);
       fixture.loseSubmitResponse = false;

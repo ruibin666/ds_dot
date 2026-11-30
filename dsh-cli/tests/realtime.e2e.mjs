@@ -64,7 +64,7 @@ test('Gateway SSE streams ready, typing, and outbox events, and serves profile A
 
   // 1. Verify profile GET/PUT API
   const p0 = await (await fetch(base + '/api/v1/profile', { headers })).json()
-  assert.equal(p0.name, 'Dot')
+  assert.equal(p0.name, '')
   assert.equal(p0.customInstructions, '')
   const p1 = await (await fetch(base + '/api/v1/profile', {
     method: 'PUT',

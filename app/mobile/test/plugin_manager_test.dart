@@ -114,10 +114,10 @@ void main() {
 
     expect(controller.totalCount, 2);
     expect(controller.enabledCount, 1);
-    expect(controller.groups, ['全部', '内置能力', '常用工具']);
+    expect(controller.groups, ['全部', '常用工具']);
 
-    controller.selectGroup('内置能力');
-    expect(controller.filteredItems.map((e) => e.id), ['device-bridge']);
+    controller.selectGroup('常用工具');
+    expect(controller.filteredItems.map((e) => e.id), ['qq-mail']);
 
     controller.selectGroup('全部');
     await controller.setEnabled(controller.items.first, false);
@@ -176,16 +176,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('插件'), findsOneWidget);
-    expect(find.text('设备能力桥接'), findsOneWidget);
+    expect(find.text('设备能力桥接'), findsNothing);
     expect(find.text('QQ 邮箱'), findsOneWidget);
     expect(find.byTooltip('添加 QQ 邮箱'), findsOneWidget);
 
-    await tester.tap(find.byType(Switch).first);
-    await tester.pumpAndSettle();
-    expect(controller.items.first.enabled, isFalse);
+    expect(find.byType(Switch), findsNothing); // Built-ins no longer expose toggles.
 
     await tester.tap(find.byTooltip('添加 QQ 邮箱'));
     await tester.pumpAndSettle();
     expect(controller.items.last.installed, isTrue);
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(controller.items.last.enabled, isFalse);
   });
 }

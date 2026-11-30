@@ -117,7 +117,7 @@ object KernelUpdates {
         val exit = process.waitFor()
         check(exit == 0) { AppStrings.text("无法准备桌面环境（$exit）：$message", "Could not prepare desktop ($exit): $message") }
     }
-    @Synchronized fun activate(context: Context, stagingPath: String, version: String, sequence: Long, dataEpoch: Int, wasRunning: Boolean, slot: String = "kernel", previousProfile: String = "linux-cli") {
+    @Synchronized fun activate(context: Context, stagingPath: String, version: String, sequence: Long, dataEpoch: Int, wasRunning: Boolean, slot: String = "kernel", previousProfile: String = "linux-cli", baseRootfs: Boolean = false) {
         require(!journal(context).exists()) { AppStrings.text("上次更新尚未恢复", "Previous update has not been recovered") }
         require(slot == "kernel" || slot == "rootfs")
         val dir = File(context.filesDir, slot)
@@ -127,26 +127,29 @@ object KernelUpdates {
             require(File(staging, "dsh-cli/bin/ds-dot").isFile)
             val meta = read(File(staging, "kernel-meta.json"))
             require(meta.getString("kernel_version") == version && meta.getInt("data_epoch") == dataEpoch)
+        } else if (baseRootfs) {
+            for (entry in listOf("usr/local/bin/node", "bin/sh")) require(File(staging, entry).isFile)
         } else {
             val meta = read(File(staging, "pa-desktop-meta.json"))
             require(meta.getString("version") == version && meta.getString("platform") == "linux-arm64")
             for (entry in listOf("usr/bin/xfce4-session", "usr/bin/epiphany", "usr/bin/Xtigervnc")) require(File(staging, entry).isFile)
         }
-        val versionFile = if (slot == "kernel") "version.txt" else "overlay-xfce4-desktop.txt"
+        val versionFile = if (slot == "kernel" || baseRootfs) "version.txt" else "overlay-xfce4-desktop.txt"
         val current = File(dir, "current")
         val backup = File(dir, "backup-$sequence")
         require(!backup.exists()) { AppStrings.text("更新备份已存在", "Update backup already exists") }
         val state = JSONObject().put("version", version).put("sequence", sequence).put("data_epoch", dataEpoch)
             .put("staging", staging.name).put("backup", backup.name).put("had_current", current.exists())
-            .put("slot", slot).put("version_file", versionFile).put("previous_profile", previousProfile)
+            .put("base_rootfs", baseRootfs).put("slot", slot).put("version_file", versionFile).put("previous_profile", previousProfile)
             .put("old_version", File(dir, versionFile).takeIf { it.exists() }?.readText()?.trim() ?: "")
             .put("phase", "prepared").put("attempted", false).put("was_running", wasRunning)
         write(journal(context), state)
         try {
             if (current.exists()) check(current.renameTo(backup)) { AppStrings.text("无法保留旧内核", "Could not preserve the old runtime") }
             check(staging.renameTo(current)) { AppStrings.text("无法切换新内核", "Could not activate the new runtime") }
-            state.put("phase", "trial")
+            state.put("phase", if (baseRootfs) "confirmed" else "trial")
             write(journal(context), state)
+            if (baseRootfs) finishCommit(context, state)
         } catch (e: Exception) { rollback(context); throw e }
     }
     @Synchronized fun pending(context: Context): JSONObject? =

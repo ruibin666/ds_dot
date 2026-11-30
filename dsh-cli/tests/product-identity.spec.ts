@@ -32,13 +32,13 @@ describe('product identity initialization', () => {
     expect(db.prepare('SELECT username FROM accounts').all()).toEqual([{ username: 'renamed' }])
   })
 
-  it('provisions one stable Dot per account and omits account descriptions', () => {
+  it('provisions one stable unnamed Bot per account and omits account descriptions', () => {
     initializeProductIdentity(root)
     using db = new DatabaseSync(filename)
     expect(db.prepare('PRAGMA table_info(accounts)').all().map(c => c.name)).not.toContain('description')
     const read = db.prepare('SELECT id,account_id,display_name,avatar_url FROM bots')
     const bot = read.get()
-    expect(bot).toMatchObject({account_id: 'default', display_name: 'Dot', avatar_url: null})
+    expect(bot).toMatchObject({account_id: 'default', display_name: '', avatar_url: null})
     expect(() => db.exec("INSERT INTO bots (account_id) VALUES ('default')")).toThrow()
     initializeProductIdentity(root)
     expect(read.all()).toEqual([bot])

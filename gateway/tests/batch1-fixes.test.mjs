@@ -26,7 +26,7 @@ test('library-files rejects symlink escape on read, delete, and scan while allow
     // Regular file works
     const found = readWorkspaceFile(root, 'alice', 'note.txt')
     assert.ok(found)
-    assert.equal(found.data.toString('utf8'), 'hello')
+    assert.equal(await new Response(found.stream).text(), 'hello')
 
     // Symlinked directory & file are rejected
     assert.equal(readWorkspaceFile(root, 'alice', 'linked-dir/secret.txt'), null)

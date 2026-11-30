@@ -108,7 +108,7 @@ test('Gateway file and image admission, model use, replay, download and isolatio
     const r=await request(proxy,uploads+'/'+meta.attachment_id+'/content',200,remote)
     assert.deepEqual(Buffer.from(await r.arrayBuffer()),original)
   }
-  using db=new DatabaseSync(join(home,'identity/identity.sqlite3'))
+  using db=new DatabaseSync(join(home,'identity/identity.sqlite3'), { timeout: 5000 })
   db.exec("INSERT INTO accounts(id,username,display_name,status) VALUES ('other','other','Other','active'); UPDATE instance SET admin_id='other'")
   const other=await token()
   await request(local,uploads+'/'+file.attachment_id+'/content',404,other)
@@ -189,7 +189,7 @@ test('assistant delivers an immutable workspace file through CLI, Gateway and re
   for (const invalid of [outside,'symbolic','hard','.','large']) await assert.rejects(output(invalid))
   await unlink(path)
   await stop()
-  using db=new DatabaseSync(join(home,'identity/identity.sqlite3'))
+  using db=new DatabaseSync(join(home,'identity/identity.sqlite3'), { timeout: 5000 })
   using runs=new DatabaseSync(join(home,'accounts/default/inbox/inbox.sqlite3'))
   assert.equal(runs.prepare("UPDATE runs SET result=NULL WHERE id=(SELECT run_id FROM run_events JOIN events ON events.id=event_id WHERE source_event_id=?)").run('output').changes,1)
   await start()

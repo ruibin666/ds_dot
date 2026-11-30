@@ -5,6 +5,8 @@ void main() {
   test('manifestCandidates orders custom → usb-dev → self-hosted → github → accelerators', () {
     const sources = UpdateSources(
       repo: 'org/repo',
+      includeUsbDev: true,
+      accelerators: publicGithubAccelerators,
       selfHostedMirror: 'https://dl.example.com',
     );
     final candidates = sources.manifestCandidates(
@@ -28,7 +30,7 @@ void main() {
   });
 
   test('expandDownloadUrls keeps non-GitHub URLs verbatim and expands GitHub URLs with preferred mirror first', () {
-    const sources = UpdateSources(repo: 'org/repo');
+    const sources = UpdateSources(repo: 'org/repo', accelerators: publicGithubAccelerators);
     final expanded = sources.expandDownloadUrls(
       [
         Uri.parse('http://127.0.0.1:8787/dsh-kernel.tar.gz'),

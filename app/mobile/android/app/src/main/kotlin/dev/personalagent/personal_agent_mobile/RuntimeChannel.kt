@@ -96,7 +96,7 @@ class RuntimeChannel(private val context: Context) : MethodChannel.MethodCallHan
             "verifyRelease" -> result.success(KernelUpdates.verify(context, call.argument<String>("envelope")!!))
             "activateKernel" -> {
                 KernelUpdates.activate(context, call.argument<String>("staging")!!, call.argument<String>("version")!!,
-                    call.argument<Number>("sequence")!!.toLong(), call.argument<Int>("data_epoch")!!, call.argument<Boolean>("was_running") == true, call.argument<String>("slot") ?: "kernel", call.argument<String>("previous_profile") ?: "linux-cli")
+                    call.argument<Number>("sequence")!!.toLong(), call.argument<Int>("data_epoch")!!, call.argument<Boolean>("was_running") == true, call.argument<String>("slot") ?: "kernel", call.argument<String>("previous_profile") ?: "linux-cli", call.argument<Boolean>("base_rootfs") == true)
                 result.success(true)
             }
             "confirmKernel" -> { KernelUpdates.confirm(context, call.argument<String>("version")!!); result.success(true) }
@@ -124,6 +124,8 @@ class RuntimeChannel(private val context: Context) : MethodChannel.MethodCallHan
                 } catch (e: Exception) { mainHandler.post { result.error("desktop_stage", e.message, null) } }
             }
             "getPaths" -> {
+                // Recover a base installation before Dart inspects its files.
+                if (KernelUpdates.pending(context)?.optBoolean("base_rootfs") == true) KernelUpdates.rollback(context)
                 val abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "arm64-v8a"
                 result.success(
                     mapOf(

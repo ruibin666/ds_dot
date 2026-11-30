@@ -50,15 +50,15 @@ class GatewayClient {
   /// Persist rotated credentials before a caller continues using them.
   Future<void> Function()? onSessionChanged;
 
-  /// Configure target Gateway origin (supports `http://` for LAN/debug and `https://`).
+  /// Remote services require TLS; the embedded loopback service uses HTTP.
   void selectServer(
     Uri origin, {
     GatewayAuthSession? existingSession,
     GatewayIdentity? expectedIdentity,
     GatewayServiceType serviceType = GatewayServiceType.remote,
   }) {
-    if (origin.scheme != 'http' && origin.scheme != 'https') {
-      throw ArgumentError('Gateway origin must be http or https');
+    if (!_secureEndpoint(origin)) {
+      throw ArgumentError('Gateway requires HTTPS except on loopback');
     }
     _origin = Uri(
       scheme: origin.scheme,
@@ -323,7 +323,7 @@ class GatewayClient {
   ) async {
     final base = Uri.tryParse(address);
     if (base == null ||
-        !['https', 'http'].contains(base.scheme) ||
+        !_secureEndpoint(base) ||
         base.host.isEmpty ||
         base.userInfo.isNotEmpty ||
         base.hasQuery ||
@@ -1075,3 +1075,8 @@ class GatewayClient {
     );
   }
 }
+
+bool _secureEndpoint(Uri uri) =>
+    uri.scheme == 'https' ||
+    (uri.scheme == 'http' &&
+        const {'localhost', '127.0.0.1', '::1'}.contains(uri.host));

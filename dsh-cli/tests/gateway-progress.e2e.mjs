@@ -30,7 +30,7 @@ test('Gateway exposes a pending progress receipt and both transports can stop an
       const body=Buffer.concat(chunks)
       const tools=JSON.parse(body).tools
       calls++
-      const quick=body.toString().includes('The user is waiting for a response.')
+      const quick=tools?.length===1 && tools[0].name==='send_message'
       if(quick && gate){
         gate.quickStarted.resolve()
         if(gate.kind==='late')await gate.allowQuick.promise
@@ -39,8 +39,8 @@ test('Gateway exposes a pending progress receipt and both transports can stop an
           res.end(JSON.stringify({error:{message:'injected fast-lane error'}}));return
         }
       }
-      // Delay only final composition, after the foreground has sealed its evidence.
-      if(tools?.length===1 && tools[0].name==='compose_reply' && !quick && gate){
+      // Delay the foreground model; the holding-reply lane remains independent.
+      if(tools?.some(tool=>tool.name==='start_background_task') && !quick && gate){
         gate.entered.resolve()
         await gate.release.promise
       }
@@ -102,7 +102,7 @@ test('Gateway exposes a pending progress receipt and both transports can stop an
       assert.equal(final.error_code,'stopped_by_user')
       assert.equal(inbox.group(final.run_id),null)
     }else {
-      assert.equal(final.result.text,'ack')
+      assert.equal(final.result.text,'完成')
       const history=await poll('/api/v1/chat/messages?limit=20',page=>page.messages.some(m=>m.message_id===final.assistant_message_id))
       const replies=history.messages.filter(m=>m.run_id===final.run_id && m.role==='assistant')
       assert.equal(replies.length,kind==='slow'?2:1)
@@ -114,5 +114,5 @@ test('Gateway exposes a pending progress receipt and both transports can stop an
     assert.deepEqual(inbox.progressReceipt(final.run_id),before)
   }
   assert.equal(inbox.outputs().length,5)
-  assert.equal(calls,15)
+  assert.ok(calls >= 9 && calls <= 11, 'six foreground requests, three required holding replies, and at most two replies racing cancellation')
 })

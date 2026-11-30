@@ -37,7 +37,9 @@ void main() {
     () async {
       final reply = Completer<Map<String, Object>>();
       var calls = 0;
-      messenger.setMockMethodCallHandler(channel, (_) {
+      messenger.setMockMethodCallHandler(channel, (call) {
+        if (call.method == 'getPolicies') return Future.value(<String, Object>{});
+        expect(call.method, 'getStatus');
         calls++;
         return reply.future;
       });

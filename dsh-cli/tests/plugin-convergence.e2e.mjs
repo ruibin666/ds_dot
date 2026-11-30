@@ -32,7 +32,7 @@ function probe(scope, runtime = 'android-proot') {
   })
 }
 
-test('real Profile mounts optional plugins, honors account switches, and releases registrations', { timeout: 60000 }, async t => {
+test('real Profile keeps built-ins available, honors host switches, and releases registrations', { timeout: 60000 }, async t => {
   const scope = await temporary(t)
   const enabled = await probe(scope)
   assert.equal(enabled.product, true)
@@ -46,21 +46,21 @@ test('real Profile mounts optional plugins, honors account switches, and release
   await writeFile(join(scope.owner.accountDirectory, 'plugins.json'), legacy)
   for (const id of ['phone-desktop', 'xfce-desktop', 'device-bridge']) {
     const updated = updatePlugin(scope.root, scope.account, id, { enabled: false })
-    assert.equal(updated.enabled, false)
+    assert.equal(updated.enabled, true)
   }
   assert.equal(await readFile(join(scope.owner.accountDirectory, 'plugins.json'), 'utf8'), legacy)
-  assert.equal(listPlugins(scope.root, scope.account).find(p => p.id === 'phone-desktop').enabled, false)
+  assert.equal(listPlugins(scope.root, scope.account).find(p => p.id === 'phone-desktop').enabled, true)
   const disabled = await probe(scope)
   for (const prefix of ['phone_desktop_', 'xfce_desktop_', 'device_']) {
-    assert.ok(!disabled.names.some(name => name.startsWith(prefix)), prefix)
-    assert.ok(!disabled.foreground.some(name => name.startsWith(prefix)), prefix)
-    assert.ok(!disabled.prompt.includes(prefix), prefix)
+    assert.ok(disabled.names.some(name => name.startsWith(prefix)), prefix)
+    assert.ok(disabled.foreground.some(name => name.startsWith(prefix)), prefix)
+    assert.ok(disabled.prompt.includes(prefix), prefix)
   }
   assert.ok(disabled.names.includes('browser_open_tab'))
   setNativePluginEnabled(scope.owner.accountDirectory, 'phone-desktop', true)
   const restored = await probe(scope)
   assert.ok(restored.names.includes('phone_desktop_status'))
-  assert.ok(!restored.names.includes('xfce_desktop_status'))
+  assert.ok(restored.names.includes('xfce_desktop_status'))
   // Another account's overlay never inherits the first account's state.
   const other = { ...scope, account: 'other', bot: 'other-bot' }
   await mkdir(join(scope.root, 'accounts', other.account, 'bots', other.bot), { recursive: true })
@@ -71,15 +71,16 @@ test('real Profile mounts optional plugins, honors account switches, and release
   assert.ok(!(await probe(scope)).names.includes('browser_open_tab'))
 })
 
-test('legacy disabled preferences migrate once; absent preferences preserve Profile configuration', async t => {
+test('legacy preferences are preserved but cannot disable built-in capabilities', async t => {
   const { root } = await temporary(t)
   const account = join(root, 'accounts', 'migration')
   await mkdir(account)
   const file = join(account, 'plugins.json')
   await writeFile(file, JSON.stringify({ plugins: { 'phone-desktop': { enabled: false } } }))
-  assert.deepEqual(nativePluginPatches(account), [{ id: 'pa-phone-control', disabled: true }])
+  assert.deepEqual(nativePluginPatches(account), ['pa-phone-control', 'pa-xfce-control', 'pa-device-bridge'].map(id => ({id, disabled: false})))
+  assert.equal(await readFile(file, 'utf8'), JSON.stringify({ plugins: { 'phone-desktop': { enabled: false } } }))
   await writeFile(file, JSON.stringify({ plugins: { 'phone-desktop': { enabled: true } } }))
-  assert.equal(nativePluginPatches(account)[0].disabled, true)
+  assert.equal(nativePluginPatches(account)[0].disabled, false)
 })
 
 test('memory generation uses a real native model worker and never creates a conversation', { timeout: 60000 }, async t => {

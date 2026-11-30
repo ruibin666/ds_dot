@@ -31,6 +31,15 @@ export const sendMessageTool = {
 // Legacy alias kept for quick-response compatibility
 export const composeTool = sendMessageTool
 
+const finishQuietlyTool = {
+  name: 'finish_quietly',
+  description: 'Close this internal callback or scheduled occurrence without notifying the user.',
+  parameters: {
+    type: 'object', properties: { reason: { type: 'string' } },
+    required: ['reason'], additionalProperties: false,
+  },
+}
+
 export function buildProductTools(response: ImmediateResponse) {
   const scheduleTools = (response.scheduleTools ?? []).filter(
     tool => !response.ongoingFollowup || tool.name === 'schedule_view' || tool.name === 'schedule_list',
@@ -41,6 +50,7 @@ export function buildProductTools(response: ImmediateResponse) {
     scheduleTools,
     productTools: [
       sendMessageTool,
+      ...(response.isInternalCallback && !response.scheduled ? [finishQuietlyTool] : []),
       ...(response.interactions ? [userInputTool] : []),
       ...(response.ongoingFollowup
         ? [
@@ -88,16 +98,7 @@ export function buildProductTools(response: ImmediateResponse) {
                     additionalProperties: false,
                   },
                 }
-              : {
-                  name: 'finish_quietly',
-                  description: 'Close this scheduled occurrence without notifying the user.',
-                  parameters: {
-                    type: 'object',
-                    properties: { reason: { type: 'string' } },
-                    required: ['reason'],
-                    additionalProperties: false,
-                  },
-                },
+              : finishQuietlyTool,
           ]
         : []),
       ...(response.memory ? memoryTools : []),

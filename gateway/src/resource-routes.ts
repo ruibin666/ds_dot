@@ -1,12 +1,12 @@
 import { parseSearchQuery, search } from './search.ts'
 import { pipeline } from 'node:stream/promises'
-import { createRequire } from 'node:module'
+import { Worker } from 'node:worker_threads'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { downloadPath, upload, uploadPath, type AttachmentService } from './attachments.ts'
 import type { HistoryReader } from './history.ts'
-import { deleteWorkspaceFile, listLibraryFiles, readWorkspaceFile } from './library-files.ts'
+import { LibraryLimitError, deleteWorkspaceFile, listLibraryFiles, readWorkspaceFile } from './library-files.ts'
 
-const require = createRequire(new URL('../../dsh-cli/package.json', import.meta.url))
+const MAX_DOCUMENT_BYTES = 8 * 1024 * 1024
 const libraryTextPath = '/api/v1/library/files/text'
 const libraryFilesPath = '/api/v1/library/files'
 const libraryFileContentPath = '/api/v1/library/files/content'
@@ -51,8 +51,13 @@ export function matchResourceRoute(path: string) {
           const deleted = deleteWorkspaceFile(root, account, relPath)
           return deleted ? reply(200, { path: relPath, deleted: true }) : fail(404, 'not_found')
         }
-        const items = await listLibraryFiles(root, account, botId, readHistory)
-        return reply(200, { items })
+        try {
+          const items = await listLibraryFiles(root, account, botId, readHistory)
+          return reply(200, { items })
+        } catch (error) {
+          if (error instanceof LibraryLimitError) return fail(413, 'library_too_large')
+          throw error
+        }
       }
       if (path === libraryTextPath) {
         const query = new URLSearchParams(req.url?.slice(path.length))
@@ -66,8 +71,20 @@ export function matchResourceRoute(path: string) {
             found.stream.destroy()
             return fail(415, 'unsupported_document')
           }
+          if (found.size > MAX_DOCUMENT_BYTES) {
+            found.stream.destroy()
+            return fail(413, 'document_too_large')
+          }
           const chunks: Buffer[] = []
-          for await (const chunk of found.stream) chunks.push(chunk as Buffer)
+          let size = 0
+          for await (const chunk of found.stream) {
+            size += chunk.length
+            if (size > MAX_DOCUMENT_BYTES) {
+              found.stream.destroy()
+              return fail(413, 'document_too_large')
+            }
+            chunks.push(chunk as Buffer)
+          }
           data = Buffer.concat(chunks)
         } else {
           const found = await attachments.download(root, account, query.get('attachment_id') ?? '')
@@ -76,11 +93,17 @@ export function matchResourceRoute(path: string) {
         }
         if (!/\.docx?$/i.test(name)) return fail(415, 'unsupported_document')
         try {
-          const WordExtractor = require('word-extractor') as new () => {
-            extract(data: Buffer): Promise<{ getBody(): string }>
-          }
-          const doc = await new WordExtractor().extract(data)
-          return reply(200, { text: doc.getBody() })
+          if (data.length > MAX_DOCUMENT_BYTES) return fail(413, 'document_too_large')
+          const worker = new Worker(new URL('./document-worker.js', import.meta.url), {
+            workerData: data, resourceLimits: { maxOldGenerationSizeMb: 64 },
+          })
+          const text = await new Promise<string>((resolve, reject) => {
+            const timer = setTimeout(() => { reject(Error('document_timeout')); void worker.terminate() }, 5000)
+            worker.once('message', resolve)
+            worker.once('error', reject)
+            worker.once('exit', () => { clearTimeout(timer); reject(Error('document_unreadable')) })
+          }).finally(() => worker.terminate())
+          return reply(200, { text })
         } catch {
           return fail(422, 'document_unreadable')
         }

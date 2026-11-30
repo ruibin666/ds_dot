@@ -277,13 +277,21 @@ export function openCoreDatabase(
   closeSync(openSync(file, 'a', 0o600))
   const db = new DatabaseSync(file, { timeout: 5000 })
   try {
-    db.exec('PRAGMA journal_mode = WAL')
-    db.exec('PRAGMA foreign_keys = ON')
-    const currentVersion = Number(db.prepare('PRAGMA user_version').get()!.user_version)
-    if (currentVersion === CORE_SCHEMA_VERSION || currentVersion === 27) {
-      ensureProductSchema(db)
-      return db
+    // Concurrent first opens can fail a journal-mode lock upgrade immediately,
+    // even with SQLite's busy timeout. Retry only SQLITE_BUSY, with a deadline.
+    const deadline = Date.now() + 5000
+    for (;;) {
+      try {
+        if (db.prepare('PRAGMA journal_mode').get()!.journal_mode !== 'wal') {
+          db.exec('PRAGMA journal_mode = WAL')
+        }
+        break
+      } catch (error) {
+        if ((error as { errcode?: number }).errcode !== 5 || Date.now() >= deadline) throw error
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20)
+      }
     }
+    db.exec('PRAGMA foreign_keys = ON')
     db.exec('BEGIN IMMEDIATE')
     const version = Number(db.prepare('PRAGMA user_version').get()!.user_version)
     if (version === CORE_SCHEMA_VERSION || version === 27) {
@@ -292,7 +300,7 @@ export function openCoreDatabase(
       return db
     }
     if (version !== 0) {
-      throw new Error(`Unsupported inbox database version ${version}; expected clean v${CORE_SCHEMA_VERSION}`)
+      throw new Error(`Unsupported inbox database version ${version}; supported: clean v${CORE_SCHEMA_VERSION} or legacy v27`)
     }
     db.exec(CORE_SCHEMA)
     ensureProductSchema(db)

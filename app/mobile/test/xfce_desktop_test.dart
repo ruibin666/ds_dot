@@ -89,7 +89,7 @@ void main() {
     reachable = false;
     await controller.refresh();
     expect(controller.vncReachable, isFalse);
-    expect(controller.errorText, contains('已断开'));
+    expect(controller.errorText, contains('连接失败'));
     controller.dispose();
   });
 }

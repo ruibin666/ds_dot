@@ -182,7 +182,7 @@ function resolveProvider(id: string, input: ModelProviderInput): ModelProviderSp
   try { url = new URL(raw) } catch {
     throw Object.assign(new Error('Invalid provider URL'), { status: 400, code: 'invalid_provider_url' })
   }
-  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
+  if (!(url.protocol === 'https:' || (url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))) || url.username || url.password || url.search || url.hash) {
     throw Object.assign(new Error('Invalid provider URL'), { status: 400, code: 'invalid_provider_url' })
   }
   return { ...spec, baseURL: url.toString().replace(/\/+$/, '') }

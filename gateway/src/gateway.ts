@@ -1,3 +1,4 @@
+import { QueueHealth } from './queue-health.ts'
 import type { ModelCompletion, CompletionRequest } from '../../dsh-cli/packages/personal-agent/lib/models/complete.js'
 import { monitorXfceIdle } from '../../dsh-cli/packages/xfce-control/lib/lifecycle.js'
 import { ScheduleError } from '../../calendar/lib/index.js'
@@ -339,7 +340,7 @@ function resolveDefaultLocalAccount(db: DatabaseSync) {
   `).get()
 }
 
-function createGatewayListener(root: string, routes: ReadonlyMap<string, string>, isInitialized: () => boolean, readHistory: HistoryReader, attachments: AttachmentService, submissions: Submissions, queue: BotQueue,traceReader?:TraceReader, localToken?: string, completeModel?: ModelCompletion) {
+function createGatewayListener(root: string, routes: ReadonlyMap<string, string>, isInitialized: () => boolean, readHistory: HistoryReader, attachments: AttachmentService, submissions: Submissions, queue: BotQueue,traceReader?:TraceReader, localToken?: string, completeModel?: ModelCompletion, queueHealth?: QueueHealth) {
   const loginBuckets = new Map<string, { failures: number; pending: number; windowEnd: number }>()
   const bucketFor = (key: string) => {
     const now = Date.now()
@@ -458,7 +459,10 @@ function createGatewayListener(root: string, routes: ReadonlyMap<string, string>
       {
         using db = openIdentity(root)
         if (path === '/health/ready') {
-          if (db.prepare(defaultAccount).get()) return reply(200, { status: 'ready' })
+          if (db.prepare(defaultAccount).get()) {
+            const health = queueHealth?.snapshot()
+            return reply(health?.ready === false ? 503 : 200, { status: health?.ready === false ? 'not_ready' : 'ready', queue: health })
+          }
           console.error(JSON.stringify({ event: 'gateway.identity_unavailable', request_id: requestId, path, code: 'NO_ACTIVE_DEFAULT_ACCOUNT' }))
           return fail(503, 'not_ready')
         }
@@ -650,10 +654,10 @@ function createGatewayListener(root: string, routes: ReadonlyMap<string, string>
               entries: current.entries,
               summaryLimit,
             })
-            return reply(200, mem.rebuildSummary(`ui:${randomUUID()}`, llmSummary))
+            return reply(200, mem.rebuildSummary(`ui:${randomUUID()}`, llmSummary, current.revision))
           } catch (err) {
             const msg = err instanceof Error ? err.message : 'invalid_memory_edit'
-            return fail(400, msg)
+            return fail(msg === 'version_conflict' ? 409 : 400, msg)
           }
         }
         if (path === memoryAskPath) {
@@ -672,12 +676,12 @@ function createGatewayListener(root: string, routes: ReadonlyMap<string, string>
             })
             const updated =
               result.operations.length > 0 || (result.summary !== undefined && result.summary !== current.content)
-                ? mem.applyBatch(result.operations, result.summary, `llm:${randomUUID()}`)
+                ? mem.applyBatch(result.operations, result.summary, `llm:${randomUUID()}`, current.revision)
                 : current
             return reply(200, { ...updated, reply: result.reply })
           } catch (err) {
             const msg = err instanceof Error ? err.message : 'model_service_error'
-            return fail(msg === 'model_not_configured' ? 503 : 502, msg)
+            return fail(msg === 'version_conflict' ? 409 : msg === 'model_not_configured' ? 503 : 502, msg)
           }
         }
       }
@@ -859,6 +863,10 @@ function createGatewayListener(root: string, routes: ReadonlyMap<string, string>
       const { bot_id, bot_name, bot_avatar, device_id: _deviceId, ...profile } = me
       return reply(200, { ...profile, bot: { id: bot_id, display_name: bot_name, avatar_url: bot_avatar } })
     } catch (error) {
+      if (res.headersSent || res.destroyed) {
+        res.destroy()
+        return
+      }
       if (error instanceof ScheduleError || error instanceof InboxError || error instanceof AttachmentError || error instanceof AdminAccountError) return fail(error.status, error.code)
       const details = errorDetails(error)
       const { reason } = details
@@ -874,13 +882,15 @@ export async function startGateway(workers: import('../../runtime/lib/worker.js'
   let initialized = false
   const submissions = new Submissions()
   const queue = new BotQueue(root,workers)
+  const queueHealth = new QueueHealth()
   const localToken = secret()
   const listeners = [
-    { server: createGatewayListener(root, localRoutes, () => initialized, readHistory, attachments, submissions, queue,traceReader, localToken, completeModel), port, host: '127.0.0.1', name: 'gateway' },
+    { server: createGatewayListener(root, localRoutes, () => initialized, readHistory, attachments, submissions, queue,traceReader, localToken, completeModel, queueHealth), port, host: '127.0.0.1', name: 'gateway' },
   ]
   if (proxyPort !== undefined) {
-    listeners.push({ server: createGatewayListener(root, proxyRoutes, () => initialized, readHistory, attachments, submissions, queue,traceReader, undefined, completeModel), port: proxyPort, host: proxyHost, name: 'gateway proxy' })
+    listeners.push({ server: createGatewayListener(root, proxyRoutes, () => initialized, readHistory, attachments, submissions, queue,traceReader, undefined, completeModel, queueHealth), port: proxyPort, host: proxyHost, name: 'gateway proxy' })
   }
+  const cleanups: (() => void)[] = []
   try {
     for (const listener of listeners) {
       listener.server.listen(listener.port, listener.host)
@@ -894,13 +904,15 @@ export async function startGateway(workers: import('../../runtime/lib/worker.js'
       }
     }
     const scan = () => {
-      try { queue.tick() } catch { /* Retry transient identity-store failures at the next scan. */ }
+      queueHealth.scan(() => queue.tick())
     }
     scan()
     const timer = setInterval(scan, 500)
     timer.unref()
+    cleanups.push(() => clearInterval(timer))
     const stopDesktopIdle = monitorXfceIdle(root)
     listeners[0]!.server.once('close', stopDesktopIdle)
+    cleanups.push(stopDesktopIdle)
     initialized = true
     const localAddress = listeners[0]?.server.address()
     const proxyAddress = listeners[1]?.server.address()
@@ -915,8 +927,15 @@ export async function startGateway(workers: import('../../runtime/lib/worker.js'
       })
       const cleanup = () => removeGatewayDiscoveryIfOwned(root, process.pid)
       process.once('exit', cleanup)
-      process.once('SIGINT', () => { cleanup(); process.exit(0) })
-      process.once('SIGTERM', () => { cleanup(); process.exit(0) })
+      const stop = () => { cleanup(); process.exit(0) }
+      process.once('SIGINT', stop)
+      process.once('SIGTERM', stop)
+      cleanups.push(() => {
+        cleanup()
+        process.off('exit', cleanup)
+        process.off('SIGINT', stop)
+        process.off('SIGTERM', stop)
+      })
     }
     for (const { server, host, name } of listeners) {
       const address = server.address()
@@ -928,7 +947,19 @@ export async function startGateway(workers: import('../../runtime/lib/worker.js'
         message: `Gateway proxy listening on non-loopback host ${proxyHost}; terminate TLS or restrict access via VPN/firewall.`,
       }))
     }
+    return {
+      async close() {
+        initialized = false
+        for (const cleanup of cleanups.splice(0)) cleanup()
+        await Promise.all(listeners.map(({server}) => new Promise<void>((resolve, reject) => {
+          if (!server.listening) return resolve()
+          server.close(error => error ? reject(error) : resolve())
+          server.closeAllConnections()
+        })))
+      },
+    }
   } catch (error) {
+    for (const cleanup of cleanups.splice(0)) cleanup()
     for (const { server } of listeners) {
       if (server.listening) {
         server.close()

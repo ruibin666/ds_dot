@@ -152,8 +152,11 @@ test('DeepSeek OAuth PKCE flow writes DSH-compatible grant record, reads profile
 
     const signedIn = manager.getState()
     assert.equal(signedIn.status, 'credential-stored')
-    assert.equal(signedIn.active, true)
-    assert.equal(signedIn.activeModel, 'deepseek-chat')
+    assert.equal(signedIn.active, false, 'sign-in stores credentials without changing the selected provider')
+    assert.equal(signedIn.activeModel, 'deepseek-flash')
+    const activated = await manager.activateModel()
+    assert.equal(activated.active, true)
+    assert.equal(activated.activeModel, 'deepseek-flash')
 
     // Verify .credentials.yaml structure matches @deepseek-ai/dsh-credentials-local
     const credsYaml = readFileSync(join(root, '.credentials.yaml'), 'utf8')

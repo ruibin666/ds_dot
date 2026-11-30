@@ -17,6 +17,22 @@ function gh(args, json = true) {
   const result = execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
   return json ? JSON.parse(result) : result
 }
+function verifyProductionApk(apk, aapt, apksigner) {
+  const expected = (process.env.DS_DOT_ANDROID_CERT_SHA256 ?? '').replaceAll(':', '').toLowerCase()
+  if (!/^[a-f0-9]{64}$/.test(expected)) throw Error('Set DS_DOT_ANDROID_CERT_SHA256 to the production APK certificate fingerprint')
+  const badging = execFileSync(aapt, ['dump', 'badging', apk], { encoding: 'utf8' })
+  if (/^application-debuggable/m.test(badging)) throw Error('Debuggable APK cannot be released')
+  const certificates = execFileSync(apksigner, ['verify', '--verbose', '--print-certs', apk], { encoding: 'utf8' })
+  const digests = [...certificates.matchAll(/^Signer #\d+ certificate SHA-256 digest: ([a-f0-9:]+)$/gmi)].map(m => m[1].replaceAll(':', '').toLowerCase())
+  if (digests.length !== 1 || digests[0] !== expected || /certificate DN:.*CN=Android Debug/i.test(certificates)) throw Error('APK is not signed by the production certificate')
+  return badging
+}
+function androidTools() {
+  if (option('aapt') && option('apksigner')) return [option('aapt'), option('apksigner')]
+  const sdk = process.env.ANDROID_SDK_ROOT || process.env.ANDROID_HOME || join(homedir(), 'Library/Android/sdk')
+  const version = readdirSync(join(sdk, 'build-tools')).sort((a,b) => a.localeCompare(b, undefined, { numeric: true })).at(-1)
+  return [option('aapt', join(sdk, 'build-tools', version, 'aapt')), option('apksigner', join(sdk, 'build-tools', version, 'apksigner'))]
+}
 if (command === 'init-key') {
   if (existsSync(keyPath)) throw Error('Signing key already exists; refusing to replace it')
   mkdirSync(dirname(keyPath), { recursive: true, mode: 0o700 })
@@ -100,10 +116,8 @@ if (command === 'init-key') {
   const info = JSON.parse(readFileSync(join(directory, 'release-info.json')))
   const envelope = JSON.parse(readFileSync(join(directory, 'manifest.json')))
   const manifest = JSON.parse(Buffer.from(envelope.payload, 'base64'))
-  const apk = resolve(option('apk', join(root, 'app/mobile/build/app/outputs/flutter-apk/app-debug.apk')))
-  const sdk = process.env.ANDROID_SDK_ROOT || process.env.ANDROID_HOME || join(homedir(), 'Library/Android/sdk')
-  const buildTools = readdirSync(join(sdk, 'build-tools')).sort((a,b) => a.localeCompare(b, undefined, { numeric: true })).at(-1)
-  const badging = execFileSync(option('aapt', join(sdk, 'build-tools', buildTools, 'aapt')), ['dump', 'badging', apk], {encoding:'utf8'})
+  const apk = resolve(option('apk', join(root, 'app/mobile/build/app/outputs/flutter-apk/app-release.apk')))
+  const badging = verifyProductionApk(apk, ...androidTools())
   const identity = badging.match(/package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'/)
   if (!identity || identity[1] !== 'dev.personalagent.embedded' || Number(identity[2]) !== info.app_build || identity[3] !== info.product_version) throw Error('APK identity/version differs from release config')
   const embedded = JSON.parse(execFileSync('unzip', ['-p', apk, 'assets/bootstrap/manifest.json'], {encoding:'utf8'}))
@@ -117,7 +131,7 @@ if (command === 'init-key') {
     if (hash(packed) !== base.artifacts[id].sha256 || base.artifacts[id].sha256 !== manifest.artifacts[id].sha256) throw Error('APK bundled component differs from signed release')
   }
   const bytes = readFileSync(apk)
-  const filename = `Personal-Agent-${info.product_version}-android-arm64-test.apk`
+  const filename = `Personal-Agent-${info.product_version}-android-arm64.apk`
   cpSync(apk, join(directory, filename))
   manifest.app = { version: info.product_version, build: info.app_build, platform: 'android-arm64', github_tag: info.tag,
     path: `releases/${info.tag}/${filename}`, sha256: hash(bytes), size_bytes: bytes.length }
@@ -180,11 +194,12 @@ if (command === 'init-key') {
   if (manifest.app) {
     const file = join(directory, basename(manifest.app.path)); const bytes = readFileSync(file)
     if (bytes.length !== manifest.app.size_bytes || hash(bytes) !== manifest.app.sha256) throw Error('APK changed after signing')
+    verifyProductionApk(file, ...androidTools())
     files.push(file); checksums.push(`${manifest.app.sha256}  ${basename(file)}`)
   }
   checksums.push(`${hash(readFileSync(files[0]))}  manifest.json`)
   writeFileSync(join(directory, 'SHA256SUMS.txt'),checksums.join('\n')+'\n'); files.push(join(directory, 'SHA256SUMS.txt'))
-  const notes = `Personal Agent ${info.product_version} · Android ARM64 · Private beta\n\n${manifest.release_notes}\n\nInstall the APK asset below. It includes the CLI and base Linux environment; desktop/browser are optional downloads. This private test APK uses the existing test signing certificate.\n\nComponents (reused, independently versioned):\n` + Object.entries(manifest.artifacts).map(([id,a])=>`- ${id}: ${a.version} — https://github.com/${info.repo}/releases/tag/${a.github_tag}`).join('\n')
+  const notes = `Personal Agent ${info.product_version} · Android ARM64 · Private beta\n\n${manifest.release_notes}\n\nInstall the APK asset below. It includes the CLI and base Linux environment; desktop/browser are optional downloads. The APK uses the verified production signing certificate.\n\nComponents (reused, independently versioned):\n` + Object.entries(manifest.artifacts).map(([id,a])=>`- ${id}: ${a.version} — https://github.com/${info.repo}/releases/tag/${a.github_tag}`).join('\n')
   writeFileSync(join(directory, 'RELEASE_NOTES.md'), notes+'\n')
   // gh refuses an existing tag/release; upload all assets before making the draft visible.
   gh(['release', 'create', info.tag, '--repo', info.repo, '--draft', '--title', `Personal Agent ${info.product_version}`, '--notes-file', join(directory, 'RELEASE_NOTES.md'), ...files], false)

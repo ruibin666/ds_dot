@@ -1,3 +1,7 @@
+import 'chat_startup_test.dart'
+    show ChatFixtureClient, settleUntil, removeTestDirectory;
+
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -34,13 +38,26 @@ void main() {
   testWidgets(
     'switching tabs retains the conversation viewport and composer draft',
     (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: ChatPage()));
-      await tester.pumpAndSettle();
+      final dir = Directory.systemTemp.createTempSync('bot-tabs-');
+      final client = ChatFixtureClient();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ChatPage(
+            client: client,
+            storageDirectory: dir,
+            localAutoConnect: (_) async => true,
+          ),
+        ),
+      );
+      await settleUntil(
+        tester,
+        () => find.text('message 39').evaluate().isNotEmpty,
+      );
       final viewport = tester.element(find.byType(ListView));
       await tester.enterText(find.byType(TextField), '尚未发送的草稿');
-      await tester.tap(find.bySemanticsLabel('日程'));
+      await tester.tap(find.bySemanticsLabel('资料库'));
       await tester.pumpAndSettle();
-      expect(find.byType(ListView), findsNothing);
+      expect(find.byWidget(viewport.widget), findsNothing);
       await tester.tap(find.bySemanticsLabel('对话'));
       await tester.pumpAndSettle();
       expect(
@@ -48,6 +65,8 @@ void main() {
         isTrue,
       );
       expect(find.text('尚未发送的草稿'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await removeTestDirectory(tester, dir);
     },
   );
 
@@ -74,7 +93,7 @@ void main() {
           ),
         );
         await tester.pump();
-        final avatar = tester.getCenter(find.bySemanticsLabel('Bot 头像，长按查看资料'));
+        final avatar = tester.getCenter(find.bySemanticsLabel('Dot，打开菜单'));
         final text = tester.getCenter(find.text(active ? '正在思考…' : 'Dot'));
         expect(avatar.dx, closeTo(195, .1));
         // The label's full pill (indicator + text) is centered; idle text itself is centered.

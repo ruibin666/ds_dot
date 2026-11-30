@@ -95,12 +95,21 @@ export class TrackingStore {
     private readonly account: string,
     private readonly bot: string,
   ) {
-    this.db.exec(TRACKING_SCHEMA)
-    const cols = new Set(
-      (this.db.prepare('PRAGMA table_info(tracking_items)').all() as Array<{ name?: string }>).map(c => String(c.name)),
-    )
-    if (!cols.has('last_reported_summary')) this.db.exec('ALTER TABLE tracking_items ADD COLUMN last_reported_summary TEXT')
-    if (!cols.has('last_reported_source_at')) this.db.exec('ALTER TABLE tracking_items ADD COLUMN last_reported_source_at TEXT')
+    const nested = this.db.isTransaction
+    this.db.exec(nested ? 'SAVEPOINT tracking_schema' : 'BEGIN IMMEDIATE')
+    try {
+      // Acquire the write lock before inspecting columns; concurrent startup must serialize DDL.
+      this.db.exec(TRACKING_SCHEMA)
+      const cols = new Set(
+        (this.db.prepare('PRAGMA table_info(tracking_items)').all() as Array<{ name?: string }>).map(c => String(c.name)),
+      )
+      if (!cols.has('last_reported_summary')) this.db.exec('ALTER TABLE tracking_items ADD COLUMN last_reported_summary TEXT')
+      if (!cols.has('last_reported_source_at')) this.db.exec('ALTER TABLE tracking_items ADD COLUMN last_reported_source_at TEXT')
+      this.db.exec(nested ? 'RELEASE tracking_schema' : 'COMMIT')
+    } catch (error) {
+      this.db.exec(nested ? 'ROLLBACK TO tracking_schema; RELEASE tracking_schema' : 'ROLLBACK')
+      throw error
+    }
   }
 
   create(input: CreateTrackingInput): TrackingItem {
