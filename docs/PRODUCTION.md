@@ -35,3 +35,9 @@ Before release, verify a production-signed APK, supported data upgrades, backup 
 `DS_DOT_MAX_BACKGROUND_RUNS` caps background slots across accounts sharing the same `DSH_HOME`; per-account limits still apply. Separate installations need an external host/container resource budget. This does not impose a memory limit or guarantee queue fairness.
 
 Internal delivery callbacks may publish a normal final answer, or explicitly call `finish_quietly` to remain silent. Proactive/scheduled checks do not publish an incidental draft; explicit notification tools remain necessary.
+
+## Isolated Android test distribution
+
+Set `DS_DOT_ANDROID_TEST_BUILD=1` when building an isolated test APK. Its application ID is `dev.personalagent.embedded.test` and launcher label is `ds_dot Test`; it uses a separate Android data sandbox and can coexist with the production application. Supply a dedicated test keystore through the existing `DS_DOT_ANDROID_*` signing settings. Keep this key outside the source repository and reuse it for later test updates. Build in release mode to avoid a debuggable distribution. This is not a production signing identity, and the production attach/publish command intentionally rejects this test application ID.
+
+Use an explicitly increasing build number for test updates. Do not uninstall an existing application or clear its data as part of testing. Removing the isolated test application deletes only its own local data; uninstalling is not a rollback that preserves test data. Real-device first-install and runtime recovery checks remain separate acceptance steps.

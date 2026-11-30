@@ -4,6 +4,8 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val testDistribution = System.getenv("DS_DOT_ANDROID_TEST_BUILD") == "1"
+
 android {
     sourceSets.getByName("main") {
         for (capability in listOf("phone-control", "xfce-control", "device-bridge")) {
@@ -20,7 +22,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.personalagent.embedded"
+        applicationId = if (testDistribution) "dev.personalagent.embedded.test" else "dev.personalagent.embedded"
+        manifestPlaceholders["appLabel"] = if (testDistribution) "ds_dot Test" else "Personal Agent"
         minSdk = 26
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
