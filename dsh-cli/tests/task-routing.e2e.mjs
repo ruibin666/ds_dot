@@ -18,8 +18,10 @@ import {writeMultiToolSse} from './fixtures/tool-stream.mjs'
 
 const cli=fileURLToPath(new URL('../bin/ds-dot',import.meta.url))
 const A='调查公司背景', B='列出三份报告', extra='也调查创始人'
+// This scenario starts many CLI processes and performs several model/tool turns.
+// Keep per-command (45 s) and delivery (10 s) limits; allow their cumulative cost in CI.
 for(const surface of ['CLI','Gateway']) for(const timing of ['after','before']) {
-  test(surface+' routes two tasks '+timing+' first publication',{timeout:60000},async t=>{
+  test(surface+' routes two tasks '+timing+' first publication',{timeout:120000},async t=>{
     const home=await mkdtemp(join(tmpdir(),'dot-routing-'))
     const owner=await initializeProductState(home)
     using inbox=new EventInbox(owner)
