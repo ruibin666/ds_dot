@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <receiver
+            android:name="dev.personalagent.personal_agent_mobile.PhoneAdbPairingNotification$Receiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="dev.personalagent.embedded.PHONE_ADB_PAIR_CODE" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name="dev.personalagent.personal_agent_mobile.PhoneControlPolicy$Receiver" android:exported="false" />
+    </application>
+</manifest>

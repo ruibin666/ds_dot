@@ -1,0 +1,27 @@
+https://{$DS_DOT_DOMAIN:gateway.example.invalid}:{$DS_DOT_HTTPS_PORT:443} {
+	bind {$DS_DOT_BIND:0.0.0.0}
+
+	route {
+		@localOnly path /api/v1/login/local /health/ready
+		handle @localOnly {
+			header Content-Type application/json
+			header Cache-Control no-store
+			respond `{"error":{"code":"not_found"}}` 404
+		}
+
+		@remote path /api/v1/* /health/live
+		handle @remote {
+			# text/event-stream is flushed immediately by Caddy's proxy.
+			reverse_proxy {$DS_DOT_GATEWAY_UPSTREAM:127.0.0.1:3091}
+		}
+
+		handle {
+			header {
+				Cache-Control no-store
+				Content-Type application/json
+				X-Request-Id {http.request.uuid}
+			}
+			respond `{"error":{"code":"not_found"},"request_id":"{http.request.uuid}"}` 404
+		}
+	}
+}

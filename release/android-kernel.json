@@ -1,0 +1,24 @@
+{
+  "github_repo": "ruibin666/ds_dot",
+  "channel": "beta",
+  "min_app_build": 2026112911,
+  "rootfs_versions": [
+    "24.04-node24.22.1-tools"
+  ],
+  "mirrors": [],
+  "components": [
+    {
+      "id": "android-proot-base",
+      "version": "24.04-node24.22.1-tools",
+      "file": "app/mobile/dist/ubuntu24-node24.22.1-arm64.tar.gz"
+    },
+    {
+      "id": "xfce4-desktop",
+      "version": "24.04-xfce-hermes.3",
+      "file": "app/mobile/dist/xfce4-desktop-arm64.tar.gz"
+    }
+  ],
+  "product_version": "0.1.0-beta.4",
+  "app_build": 2026112914,
+  "release_notes": "修复更新列表排序与旧更新超时回调干扰新进程的问题；支持离线基础初始化、打开应用提示更新、跳过版本和关闭检测。"
+}

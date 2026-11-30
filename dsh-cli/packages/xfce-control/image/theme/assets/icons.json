@@ -1,0 +1,980 @@
+{
+  "format": 2,
+  "edits": "Fluent core normal icons preserve local gradients; blue folder/category and PDF adaptations are recorded per item. IconPark supplies restrained actions/status and separate GTK symbolic artwork.",
+  "icons": [
+    {
+      "file": "icons/fluent-code-block.svg",
+      "source": "assets/Code Block/SVG/ic_fluent_code_block_48_color.svg",
+      "sha256": "903d6f2444cba397fd06406d95f4711d9ca47acd3a0c1e504b93e8c2f0474d0c",
+      "context": "apps",
+      "names": [
+        "utilities-terminal",
+        "xfce4-terminal",
+        "org.xfce.terminal",
+        "Terminal"
+      ],
+      "source_sha256": "903d6f2444cba397fd06406d95f4711d9ca47acd3a0c1e504b93e8c2f0474d0c",
+      "edits": "Unmodified upstream color SVG; preserve gradients and local references.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/terminal.svg",
+      "symbolic_sha256": "0c189745b62171f7db2bca8a42e030e1c693895515c54dee36ea9826715f17d5",
+      "symbolic_source": "source/Others/terminal.svg"
+    },
+    {
+      "file": "icons/fluent-globe.svg",
+      "source": "assets/Globe/SVG/ic_fluent_globe_24_color.svg",
+      "sha256": "b726489c1c3e0438b0d9f2d85495643c1e1d8dbaf44613290baf3efce115fd34",
+      "context": "apps",
+      "names": [
+        "web-browser",
+        "chromium",
+        "chromium-browser",
+        "google-chrome",
+        "firefox",
+        "org.chromium.Chromium",
+        "pa-browser",
+        "epiphany",
+        "org.gnome.Epiphany"
+      ],
+      "source_sha256": "b726489c1c3e0438b0d9f2d85495643c1e1d8dbaf44613290baf3efce115fd34",
+      "edits": "Unmodified upstream color SVG; preserve gradients and local references.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/browser.svg",
+      "symbolic_sha256": "a25e99cac4069d57db02c5a108398e4b8dade9d3275dc3649a441f2fba21bda9",
+      "symbolic_source": "source/Others/browser.svg"
+    },
+    {
+      "file": "icons/fluent-folder.svg",
+      "source": "assets/Document Folder/SVG/ic_fluent_document_folder_24_color.svg",
+      "sha256": "05c1ab43df825ee496ec41b80197b12355faabd0f03659cd5190ee36bb8723d1",
+      "context": "apps",
+      "names": [
+        "system-file-manager",
+        "thunar",
+        "org.xfce.thunar"
+      ],
+      "source_sha256": "06f76f631718174c6bdafb0c6609166ddb78092ce55ab9b7bba272cd827ca14d",
+      "edits": "Front plate gradient stops changed from yellow/orange to blue/cyan; original paths, rear sheets, masks and local gradient references retained.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/folder-close.svg",
+      "symbolic_sha256": "aed834992c7bbb9c402c741744c35511ed2b56becfbdc1175c5b998c92014758",
+      "symbolic_source": "source/Office/folder-close.svg"
+    },
+    {
+      "file": "icons/fluent-document-edit.svg",
+      "source": "assets/Document Edit/SVG/ic_fluent_document_edit_24_color.svg",
+      "sha256": "f700fc5e71212724b8cc447fc458bbbcdebee23bde60dff7606dffa14e57e388",
+      "context": "apps",
+      "names": [
+        "accessories-text-editor",
+        "mousepad",
+        "org.xfce.mousepad"
+      ],
+      "source_sha256": "f700fc5e71212724b8cc447fc458bbbcdebee23bde60dff7606dffa14e57e388",
+      "edits": "Unmodified upstream color SVG; preserve gradients and local references.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/edit.svg",
+      "symbolic_sha256": "f3e14b23bbe3c8c356dc443b05566832b4a6608a8f34b06e9b3883190f1854f4",
+      "symbolic_source": "source/Edit/edit.svg"
+    },
+    {
+      "file": "icons/fluent-settings.svg",
+      "source": "assets/Settings/SVG/ic_fluent_settings_48_color.svg",
+      "sha256": "6b57cd87eda688c801011999a435c596d0e2263316d87e8792dd1d124d520f9b",
+      "context": "apps",
+      "names": [
+        "preferences-system",
+        "xfce4-settings-manager",
+        "org.xfce.settings.manager",
+        "xfce-settings-manager"
+      ],
+      "source_sha256": "6b57cd87eda688c801011999a435c596d0e2263316d87e8792dd1d124d520f9b",
+      "edits": "Unmodified upstream color SVG; preserve gradients and local references.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/setting-two.svg",
+      "symbolic_sha256": "d57aad68770c328cffdbf73b36f51a2ec0e01eaa99dabd5f5e8c6e1dca72fdf2",
+      "symbolic_source": "source/Base/setting-two.svg"
+    },
+    {
+      "file": "icons/fluent-apps.svg",
+      "source": "assets/Apps/SVG/ic_fluent_apps_48_color.svg",
+      "sha256": "9623340edb7bb9015c48faad341242c27bd31048d293e9f25a44049ff12f9dbe",
+      "context": "apps",
+      "names": [
+        "view-app-grid",
+        "applications-other",
+        "xfce4-appfinder",
+        "org.xfce.appfinder",
+        "applications-all"
+      ],
+      "source_sha256": "9623340edb7bb9015c48faad341242c27bd31048d293e9f25a44049ff12f9dbe",
+      "edits": "Unmodified upstream color SVG; preserve gradients and local references.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/all-application.svg",
+      "symbolic_sha256": "ba9dc5752386ab5408ad40f4b96c4479f66e10eab63fe1b41a959a92e5a7e5ee",
+      "symbolic_source": "source/Base/all-application.svg"
+    },
+    {
+      "file": "icons/computer.svg",
+      "source": "source/Hardware/computer.svg",
+      "sha256": "7e994bf5eca00d79dce1c02c639416b5243a827dd80cb4ed4206da1f39fc1e7f",
+      "context": "apps",
+      "names": [
+        "preferences-desktop-display",
+        "computer-display"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/setting.svg",
+      "source": "source/Base/setting.svg",
+      "sha256": "730ee4134e43ee201ab61c6c76542653ce7db6b10cf355ad3d6631078b1bf56e",
+      "context": "apps",
+      "names": [
+        "preferences-desktop-theme",
+        "preferences-desktop"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/people.svg",
+      "source": "source/Peoples/people.svg",
+      "sha256": "cf67d1d83d394e23592f0b987231bb0eb950c6cfdc37b2b0eeb4dc3f1a73ae88",
+      "context": "apps",
+      "names": [
+        "system-users",
+        "preferences-desktop-user"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/translate.svg",
+      "source": "source/Base/translate.svg",
+      "sha256": "2d7f5a49cfa3c177dd0e805e4564deb5328de4bce532caece9e2cae8593fe729",
+      "context": "apps",
+      "names": [
+        "preferences-desktop-locale"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/fluent-folder.svg",
+      "source": "assets/Document Folder/SVG/ic_fluent_document_folder_24_color.svg",
+      "sha256": "05c1ab43df825ee496ec41b80197b12355faabd0f03659cd5190ee36bb8723d1",
+      "context": "places",
+      "names": [
+        "folder",
+        "inode-directory",
+        "folder-music",
+        "folder-videos",
+        "folder-templates",
+        "folder-publicshare"
+      ],
+      "source_sha256": "06f76f631718174c6bdafb0c6609166ddb78092ce55ab9b7bba272cd827ca14d",
+      "edits": "Front plate gradient stops changed from yellow/orange to blue/cyan; original paths, rear sheets, masks and local gradient references retained.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/folder-close.svg",
+      "symbolic_sha256": "aed834992c7bbb9c402c741744c35511ed2b56becfbdc1175c5b998c92014758",
+      "symbolic_source": "source/Office/folder-close.svg"
+    },
+    {
+      "file": "icons/fluent-folder-documents.svg",
+      "source": "assets/Document Folder/SVG/ic_fluent_document_folder_24_color.svg",
+      "sha256": "8fedea2717efe71980f3e86e09dc6920e89e36bb61d5c9ef3bbe9e99723dbf4f",
+      "context": "places",
+      "names": [
+        "folder-documents"
+      ],
+      "source_sha256": "06f76f631718174c6bdafb0c6609166ddb78092ce55ab9b7bba272cd827ca14d",
+      "edits": "Front plate gradient stops changed from yellow/orange to blue/cyan; original paths, rear sheets, masks and local gradient references retained. Scaled translucent IconPark emblem paths added to front plate; original source retained separately.",
+      "license": "MIT AND Apache-2.0",
+      "emblem_file": "icons/file-txt.svg",
+      "emblem_sha256": "d5f70a4b190984eb1f44deb9d565d4bca297d39ccc80a5ef90efd35633228b7d",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/folder-close.svg",
+      "symbolic_sha256": "aed834992c7bbb9c402c741744c35511ed2b56becfbdc1175c5b998c92014758",
+      "symbolic_source": "source/Office/folder-close.svg"
+    },
+    {
+      "file": "icons/fluent-folder-download.svg",
+      "source": "assets/Document Folder/SVG/ic_fluent_document_folder_24_color.svg",
+      "sha256": "1a3de83324173f700ac4bee83b8806da87ac3a07c8ce3de4b6677118e4c9f6e3",
+      "context": "places",
+      "names": [
+        "folder-download",
+        "folder-downloads"
+      ],
+      "source_sha256": "06f76f631718174c6bdafb0c6609166ddb78092ce55ab9b7bba272cd827ca14d",
+      "edits": "Front plate gradient stops changed from yellow/orange to blue/cyan; original paths, rear sheets, masks and local gradient references retained. Scaled translucent IconPark emblem paths added to front plate; original source retained separately.",
+      "license": "MIT AND Apache-2.0",
+      "emblem_file": "icons/download.svg",
+      "emblem_sha256": "05bcfa2833317ce61e337ecfd8fb05200f9ddeb6707b77a2fb8429d2397f283b",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/folder-close.svg",
+      "symbolic_sha256": "aed834992c7bbb9c402c741744c35511ed2b56becfbdc1175c5b998c92014758",
+      "symbolic_source": "source/Office/folder-close.svg"
+    },
+    {
+      "file": "icons/fluent-folder-pictures.svg",
+      "source": "assets/Document Folder/SVG/ic_fluent_document_folder_24_color.svg",
+      "sha256": "2d319f9e3a3c1a8fc7293196576de52f9fb8a0eaa2ae4f8fa0f3e28e6b712077",
+      "context": "places",
+      "names": [
+        "folder-pictures"
+      ],
+      "source_sha256": "06f76f631718174c6bdafb0c6609166ddb78092ce55ab9b7bba272cd827ca14d",
+      "edits": "Front plate gradient stops changed from yellow/orange to blue/cyan; original paths, rear sheets, masks and local gradient references retained. Scaled translucent IconPark emblem paths added to front plate; original source retained separately.",
+      "license": "MIT AND Apache-2.0",
+      "emblem_file": "icons/picture.svg",
+      "emblem_sha256": "b49c565b764f1f67141899ad3776997dea333fbd170b4f17424f64f34af12d28",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/folder-close.svg",
+      "symbolic_sha256": "aed834992c7bbb9c402c741744c35511ed2b56becfbdc1175c5b998c92014758",
+      "symbolic_source": "source/Office/folder-close.svg"
+    },
+    {
+      "file": "icons/folder-open.svg",
+      "source": "source/Office/folder-open.svg",
+      "sha256": "c999486fd3c1f413f81f18e62557c57df02d677f8617c29e8eb829abb111ce75",
+      "context": "places",
+      "names": [
+        "folder-open",
+        "document-open",
+        "folder-drag-accept"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/fluent-home.svg",
+      "source": "assets/Home/SVG/ic_fluent_home_48_color.svg",
+      "sha256": "ae35ac77254a1a198a88787b71de1101e849ed504a6e8210a14e9f7ad5a4ed59",
+      "context": "places",
+      "names": [
+        "user-home"
+      ],
+      "source_sha256": "ae35ac77254a1a198a88787b71de1101e849ed504a6e8210a14e9f7ad5a4ed59",
+      "edits": "Unmodified upstream color SVG; preserve gradients and local references.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/home.svg",
+      "symbolic_sha256": "1b748600f06ce6ff676d4ca1c9571211a6810c11df55fe34eb356950e8a7527a",
+      "symbolic_source": "source/Base/home.svg"
+    },
+    {
+      "file": "icons/computer.svg",
+      "source": "source/Hardware/computer.svg",
+      "sha256": "7e994bf5eca00d79dce1c02c639416b5243a827dd80cb4ed4206da1f39fc1e7f",
+      "context": "places",
+      "names": [
+        "user-desktop"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/delete.svg",
+      "source": "source/Edit/delete.svg",
+      "sha256": "56f5b2f15b42b87dcf5237b7ecbf1e9ce241e531acd6f310215038a3e90f91fb",
+      "context": "places",
+      "names": [
+        "user-trash",
+        "user-trash-full"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/network-tree.svg",
+      "source": "source/Connect/network-tree.svg",
+      "sha256": "5fb38acdcac4359dc3b66ac40e7191e5941ab328761d566d29a7227d15479a5e",
+      "context": "places",
+      "names": [
+        "network-workgroup",
+        "network-server",
+        "folder-remote"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/fluent-document-text.svg",
+      "source": "assets/Document Text/SVG/ic_fluent_document_text_48_color.svg",
+      "sha256": "a0f5e47363db1434001dbdebba42c73617d2e4089759ed0db55a7bf839f79446",
+      "context": "mimetypes",
+      "names": [
+        "text-x-generic",
+        "application-octet-stream",
+        "unknown"
+      ],
+      "source_sha256": "a0f5e47363db1434001dbdebba42c73617d2e4089759ed0db55a7bf839f79446",
+      "edits": "Unmodified upstream color SVG; preserve gradients and local references.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/file-txt.svg",
+      "symbolic_sha256": "d5f70a4b190984eb1f44deb9d565d4bca297d39ccc80a5ef90efd35633228b7d",
+      "symbolic_source": "source/Office/file-txt.svg"
+    },
+    {
+      "file": "icons/fluent-code-block.svg",
+      "source": "assets/Code Block/SVG/ic_fluent_code_block_48_color.svg",
+      "sha256": "903d6f2444cba397fd06406d95f4711d9ca47acd3a0c1e504b93e8c2f0474d0c",
+      "context": "mimetypes",
+      "names": [
+        "text-x-script",
+        "text-x-python",
+        "text-html",
+        "application-json"
+      ],
+      "source_sha256": "903d6f2444cba397fd06406d95f4711d9ca47acd3a0c1e504b93e8c2f0474d0c",
+      "edits": "Unmodified upstream color SVG; preserve gradients and local references.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/terminal.svg",
+      "symbolic_sha256": "0c189745b62171f7db2bca8a42e030e1c693895515c54dee36ea9826715f17d5",
+      "symbolic_source": "source/Others/terminal.svg"
+    },
+    {
+      "file": "icons/fluent-document.svg",
+      "source": "assets/Document/SVG/ic_fluent_document_48_color.svg",
+      "sha256": "806eaefed45088137496309ce60c9b5d994059f55ed386f92e323ed4752d5d0c",
+      "context": "mimetypes",
+      "names": [
+        "x-office-document",
+        "application-msword",
+        "application-vnd.oasis.opendocument.text"
+      ],
+      "source_sha256": "806eaefed45088137496309ce60c9b5d994059f55ed386f92e323ed4752d5d0c",
+      "edits": "Unmodified upstream color SVG; preserve gradients and local references.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/file-txt.svg",
+      "symbolic_sha256": "d5f70a4b190984eb1f44deb9d565d4bca297d39ccc80a5ef90efd35633228b7d",
+      "symbolic_source": "source/Office/file-txt.svg"
+    },
+    {
+      "file": "icons/fluent-document-pdf.svg",
+      "source": "assets/Document Text/SVG/ic_fluent_document_text_48_color.svg",
+      "sha256": "1351426398100c474ec74ded3c57f010db1d9aad600a4567d14076b3c3626265",
+      "context": "mimetypes",
+      "names": [
+        "application-pdf"
+      ],
+      "source_sha256": "a0f5e47363db1434001dbdebba42c73617d2e4089759ed0db55a7bf839f79446",
+      "edits": "Document Text gradient stops adapted to a red/rose PDF palette; upstream paths and gradient geometry retained.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/file-txt.svg",
+      "symbolic_sha256": "d5f70a4b190984eb1f44deb9d565d4bca297d39ccc80a5ef90efd35633228b7d",
+      "symbolic_source": "source/Office/file-txt.svg"
+    },
+    {
+      "file": "icons/fluent-toolbox.svg",
+      "source": "assets/Toolbox/SVG/ic_fluent_toolbox_32_color.svg",
+      "sha256": "def1aa2882dec05cba1501fb7bbb12572f238d5fdc9624eade98b86c517146b0",
+      "context": "mimetypes",
+      "names": [
+        "application-x-archive",
+        "application-zip",
+        "application-x-compressed-tar"
+      ],
+      "source_sha256": "def1aa2882dec05cba1501fb7bbb12572f238d5fdc9624eade98b86c517146b0",
+      "edits": "Unmodified upstream color SVG; preserve gradients and local references.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/file-txt.svg",
+      "symbolic_sha256": "d5f70a4b190984eb1f44deb9d565d4bca297d39ccc80a5ef90efd35633228b7d",
+      "symbolic_source": "source/Office/file-txt.svg"
+    },
+    {
+      "file": "icons/fluent-image.svg",
+      "source": "assets/Image/SVG/ic_fluent_image_48_color.svg",
+      "sha256": "552b87bb882e3a66aa28fdf19ea28631dcdd34253ab01ac56191ee75941c0b96",
+      "context": "mimetypes",
+      "names": [
+        "image-x-generic"
+      ],
+      "source_sha256": "552b87bb882e3a66aa28fdf19ea28631dcdd34253ab01ac56191ee75941c0b96",
+      "edits": "Unmodified upstream color SVG; preserve gradients and local references.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/picture.svg",
+      "symbolic_sha256": "b49c565b764f1f67141899ad3776997dea333fbd170b4f17424f64f34af12d28",
+      "symbolic_source": "source/Office/picture.svg"
+    },
+    {
+      "file": "icons/fluent-headphones.svg",
+      "source": "assets/Headphones/SVG/ic_fluent_headphones_48_color.svg",
+      "sha256": "09b9deb336a08ecbac241cc66862433a8b9101fc7b0235e5c9481a3624bfdcc2",
+      "context": "mimetypes",
+      "names": [
+        "audio-x-generic"
+      ],
+      "source_sha256": "09b9deb336a08ecbac241cc66862433a8b9101fc7b0235e5c9481a3624bfdcc2",
+      "edits": "Unmodified upstream color SVG; preserve gradients and local references.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/music.svg",
+      "symbolic_sha256": "92809815ebdefc7badf7166f44971b3601e48183980a661864c4e2eb971a7c7c",
+      "symbolic_source": "source/Music/music.svg"
+    },
+    {
+      "file": "icons/fluent-video.svg",
+      "source": "assets/Video/SVG/ic_fluent_video_48_color.svg",
+      "sha256": "15635c8f9aa7d87c37653a9356b2992dac178e0c306d719020795b9a79e3c939",
+      "context": "mimetypes",
+      "names": [
+        "video-x-generic"
+      ],
+      "source_sha256": "15635c8f9aa7d87c37653a9356b2992dac178e0c306d719020795b9a79e3c939",
+      "edits": "Unmodified upstream color SVG; preserve gradients and local references.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/video.svg",
+      "symbolic_sha256": "86c9efb353451d6b875e3abd9caaf8fafaee68b2c7d9204c875270d5e1bbba9f",
+      "symbolic_source": "source/Music/video.svg"
+    },
+    {
+      "file": "icons/fluent-apps.svg",
+      "source": "assets/Apps/SVG/ic_fluent_apps_48_color.svg",
+      "sha256": "9623340edb7bb9015c48faad341242c27bd31048d293e9f25a44049ff12f9dbe",
+      "context": "mimetypes",
+      "names": [
+        "application-x-executable",
+        "application-x-desktop"
+      ],
+      "source_sha256": "9623340edb7bb9015c48faad341242c27bd31048d293e9f25a44049ff12f9dbe",
+      "edits": "Unmodified upstream color SVG; preserve gradients and local references.",
+      "license": "MIT",
+      "upstream": "fluent_icons",
+      "render": "original",
+      "symbolic_file": "icons/all-application.svg",
+      "symbolic_sha256": "ba9dc5752386ab5408ad40f4b96c4479f66e10eab63fe1b41a959a92e5a7e5ee",
+      "symbolic_source": "source/Base/all-application.svg"
+    },
+    {
+      "file": "icons/wifi.svg",
+      "source": "source/Others/wifi.svg",
+      "sha256": "85768042598edb2405fa085a742a76f3b99ae270e26c98b9b64dd484dd261ed6",
+      "context": "status",
+      "names": [
+        "network-wireless",
+        "network-wireless-signal-excellent",
+        "network-wireless-signal-good",
+        "network-wireless-signal-ok",
+        "network-wireless-signal-weak"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/network-tree.svg",
+      "source": "source/Connect/network-tree.svg",
+      "sha256": "5fb38acdcac4359dc3b66ac40e7191e5941ab328761d566d29a7227d15479a5e",
+      "context": "status",
+      "names": [
+        "network-wired",
+        "network-idle",
+        "network-transmit-receive",
+        "network-offline"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/volume-notice.svg",
+      "source": "source/Music/volume-notice.svg",
+      "sha256": "0efceecda93f246dac6d1dd93d3c919d9f64e2e1c7eafd143d189969e9b2b118",
+      "context": "status",
+      "names": [
+        "audio-volume-high",
+        "audio-card"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/volume-small.svg",
+      "source": "source/Music/volume-small.svg",
+      "sha256": "7624cc2a2240c2408d98cce90bb9137c34a6d0f221107f2f4e2a2c8c0c4a1819",
+      "context": "status",
+      "names": [
+        "audio-volume-low",
+        "audio-volume-medium"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/volume-mute.svg",
+      "source": "source/Music/volume-mute.svg",
+      "sha256": "1bf37bf535b5d9df55a0d77325aac2bf695809c029eb6cc830b573e5933d4662",
+      "context": "status",
+      "names": [
+        "audio-volume-muted"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/battery-working.svg",
+      "source": "source/Energy/battery-working.svg",
+      "sha256": "31ae5fe65ec55e8e18812a6a7976086fb2bf5e00cf25cf806d9e2910b28fde5e",
+      "context": "status",
+      "names": [
+        "battery",
+        "battery-full",
+        "battery-good",
+        "battery-low",
+        "battery-caution",
+        "battery-empty"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/battery-charge.svg",
+      "source": "source/Energy/battery-charge.svg",
+      "sha256": "2aace8599496ae68d4a242a23b7068d22f576738404545e034377e9f54255cbe",
+      "context": "status",
+      "names": [
+        "battery-full-charging",
+        "battery-good-charging",
+        "battery-low-charging",
+        "battery-caution-charging"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/sun.svg",
+      "source": "source/Weather/sun.svg",
+      "sha256": "d110eff1a1327cec71e8770c9259d477242dfe7826da9be291ac5eaf5a0ab2a1",
+      "context": "status",
+      "names": [
+        "weather-clear",
+        "display-brightness"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/moon.svg",
+      "source": "source/Weather/moon.svg",
+      "sha256": "f10805d8ab68dc7c21d59abbfae1794331508902a5563d5078584c1d3236272f",
+      "context": "status",
+      "names": [
+        "weather-clear-night"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/attention.svg",
+      "source": "source/Character/attention.svg",
+      "sha256": "528d7e17a10745abe610a6faa4b45678ce2df3914526cfcf6927f6867ee11826",
+      "context": "status",
+      "names": [
+        "dialog-warning",
+        "dialog-error"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/info.svg",
+      "source": "source/Character/info.svg",
+      "sha256": "a04e420d6d6ac3a17dc4a9f32877333bbf2ee113af02c994aa816f4500c8d833",
+      "context": "status",
+      "names": [
+        "dialog-information"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/help.svg",
+      "source": "source/Character/help.svg",
+      "sha256": "be2a44dcc7ba7955d5093191441a2218072f6a7daac4e20b4294b3df70b00ec9",
+      "context": "status",
+      "names": [
+        "dialog-question",
+        "help-browser"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/check.svg",
+      "source": "source/Character/check.svg",
+      "sha256": "f7c3d0b92572551112a59cbe29427a8d346ff2ed1d6c2945fc1080146109b173",
+      "context": "status",
+      "names": [
+        "emblem-default",
+        "emblem-ok"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/link.svg",
+      "source": "source/Office/link.svg",
+      "sha256": "490005ae206f60842c855e66dff20892ac9ea25e8818fefa7a046e5db94cfae4",
+      "context": "status",
+      "names": [
+        "emblem-symbolic-link"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/lock.svg",
+      "source": "source/Edit/lock.svg",
+      "sha256": "729245f41b1b392b9a7d4cd837b3898ff9c66c574e1b5f31fad1c684391a126e",
+      "context": "status",
+      "names": [
+        "emblem-readonly",
+        "changes-prevent"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/refresh.svg",
+      "source": "source/Base/refresh.svg",
+      "sha256": "fda3d323ba29f765939f285cd1439148d68904fe34c2a63241f0c49e253af23b",
+      "context": "status",
+      "names": [
+        "process-working"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/remind.svg",
+      "source": "source/Music/remind.svg",
+      "sha256": "20a44a52f3013fcd59b3b839c570f55bd1e5b46cd87b9f6ab01c9ce62d75dd6e",
+      "context": "status",
+      "names": [
+        "notification-active",
+        "xfce4-notifyd"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/close.svg",
+      "source": "source/Character/close.svg",
+      "sha256": "15fb94b3efd0d768721cdd5be17a9ac5e7938a54edd1302fca7399e2d9267e54",
+      "context": "status",
+      "names": [
+        "image-missing"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/open.svg",
+      "source": "source/Hands/open.svg",
+      "sha256": "72739ea2c38168eb0a246cdeaab25a8e58649ed0c79cb1eaaec34bc18f8a2252",
+      "context": "devices",
+      "names": [
+        "input-touchpad"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/save.svg",
+      "source": "source/Base/save.svg",
+      "sha256": "dc334038f1a548d1e436ff1745ce4e5f0b93751f2887847b24ec776a7e9c5f24",
+      "context": "devices",
+      "names": [
+        "media-floppy"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/usb.svg",
+      "source": "source/Hardware/usb.svg",
+      "sha256": "a0e90300a0f0cf1f80d908f228249380358237617450b4eacd083c1577b9eb1a",
+      "context": "devices",
+      "names": [
+        "drive-removable-media",
+        "media-removable"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/hard-disk.svg",
+      "source": "source/Hardware/hard-disk.svg",
+      "sha256": "96b7a01f41dee7055ae15f604a2ab5718d85da164de342a26be1e19aa1ce8779",
+      "context": "devices",
+      "names": [
+        "drive-harddisk",
+        "drive-optical"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/printer.svg",
+      "source": "source/Hardware/printer.svg",
+      "sha256": "0c03ef2fb5ef1bb52fb6aa5d09f0eefa361c2d853677dae9b04441cfdee47bb8",
+      "context": "devices",
+      "names": [
+        "printer"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/computer.svg",
+      "source": "source/Hardware/computer.svg",
+      "sha256": "7e994bf5eca00d79dce1c02c639416b5243a827dd80cb4ed4206da1f39fc1e7f",
+      "context": "devices",
+      "names": [
+        "computer",
+        "video-display"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/power.svg",
+      "source": "source/Base/power.svg",
+      "sha256": "b4c7fce4952a330f95858544d555bf9d576ae6b679584a80d0a54c160fb6d570",
+      "context": "actions",
+      "names": [
+        "system-shutdown",
+        "system-reboot"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/logout.svg",
+      "source": "source/Arrows/logout.svg",
+      "sha256": "870b5204cd4929de4cb931e84e991cfaa09d5d88bcb7698c24c719999b08b464",
+      "context": "actions",
+      "names": [
+        "system-log-out"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/lock.svg",
+      "source": "source/Edit/lock.svg",
+      "sha256": "729245f41b1b392b9a7d4cd837b3898ff9c66c574e1b5f31fad1c684391a126e",
+      "context": "actions",
+      "names": [
+        "system-lock-screen"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/add.svg",
+      "source": "source/Character/add.svg",
+      "sha256": "e1620d8b07792a35b3ce1c3788eebb4620cfc2e32a61a947d5561a06cd952f9e",
+      "context": "actions",
+      "names": [
+        "list-add",
+        "zoom-in",
+        "document-new"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/close.svg",
+      "source": "source/Character/close.svg",
+      "sha256": "15fb94b3efd0d768721cdd5be17a9ac5e7938a54edd1302fca7399e2d9267e54",
+      "context": "actions",
+      "names": [
+        "window-close",
+        "list-remove",
+        "zoom-out"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/search.svg",
+      "source": "source/Base/search.svg",
+      "sha256": "31762f9b4002c33fbc40a16b6e060b4463a4184ed37ea80b1300dc1a25e0bf98",
+      "context": "actions",
+      "names": [
+        "edit-find",
+        "system-search"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/copy.svg",
+      "source": "source/Edit/copy.svg",
+      "sha256": "e22ea3f626763e97678044f0bef095431b392f2d74f7c1ba45e7c63db5c88a61",
+      "context": "actions",
+      "names": [
+        "edit-copy"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/cutting.svg",
+      "source": "source/Edit/cutting.svg",
+      "sha256": "70cfd36d1f43f617f2dccdb2299e6d07eb1ea8145ea8e2392ffd806a209bebc6",
+      "context": "actions",
+      "names": [
+        "edit-cut"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/save.svg",
+      "source": "source/Base/save.svg",
+      "sha256": "dc334038f1a548d1e436ff1745ce4e5f0b93751f2887847b24ec776a7e9c5f24",
+      "context": "actions",
+      "names": [
+        "document-save",
+        "document-save-as"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/folder-open.svg",
+      "source": "source/Office/folder-open.svg",
+      "sha256": "c999486fd3c1f413f81f18e62557c57df02d677f8617c29e8eb829abb111ce75",
+      "context": "actions",
+      "names": [
+        "edit-paste"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/edit.svg",
+      "source": "source/Edit/edit.svg",
+      "sha256": "f3e14b23bbe3c8c356dc443b05566832b4a6608a8f34b06e9b3883190f1854f4",
+      "context": "actions",
+      "names": [
+        "document-edit"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/delete.svg",
+      "source": "source/Edit/delete.svg",
+      "sha256": "56f5b2f15b42b87dcf5237b7ecbf1e9ce241e531acd6f310215038a3e90f91fb",
+      "context": "actions",
+      "names": [
+        "edit-delete",
+        "edit-clear"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/refresh.svg",
+      "source": "source/Base/refresh.svg",
+      "sha256": "fda3d323ba29f765939f285cd1439148d68904fe34c2a63241f0c49e253af23b",
+      "context": "actions",
+      "names": [
+        "view-refresh",
+        "edit-redo",
+        "edit-undo"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/left.svg",
+      "source": "source/Arrows/left.svg",
+      "sha256": "80a1387ab7e7e05f057c8651a2535c84187e5edb18f9bcbd32b149455e43dda5",
+      "context": "actions",
+      "names": [
+        "go-previous",
+        "go-first"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/right.svg",
+      "source": "source/Arrows/right.svg",
+      "sha256": "8964efd25bed8e0380acefbd74caf43c281169bd90af7db9c94744431fc975ac",
+      "context": "actions",
+      "names": [
+        "go-next",
+        "go-last"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/up.svg",
+      "source": "source/Arrows/up.svg",
+      "sha256": "465d0a97129e709dd35f319a74a93254c6955797bb5fc5fa748d2b95a6c63be5",
+      "context": "actions",
+      "names": [
+        "go-up"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/down.svg",
+      "source": "source/Arrows/down.svg",
+      "sha256": "24bf4831b4a1fb6c33527ff1c954f3dedac3d8f7a8136c2094d78d52c046ce8c",
+      "context": "actions",
+      "names": [
+        "go-down"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/download.svg",
+      "source": "source/Arrows/download.svg",
+      "sha256": "05bcfa2833317ce61e337ecfd8fb05200f9ddeb6707b77a2fb8429d2397f283b",
+      "context": "actions",
+      "names": [
+        "document-import"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/upload.svg",
+      "source": "source/Arrows/upload.svg",
+      "sha256": "ccae6b8c90a1332b164857625b3f3da54f9163a7cbac31d0a986a80a1b22719c",
+      "context": "actions",
+      "names": [
+        "document-export"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/menu-unfold.svg",
+      "source": "source/Arrows/menu-unfold.svg",
+      "sha256": "0f894ad563f449d06e31dbabace1e0af5db8ef2981cbbea009d667b9f26364e7",
+      "context": "actions",
+      "names": [
+        "open-menu",
+        "view-list-details"
+      ],
+      "upstream": "iconpark"
+    },
+    {
+      "file": "icons/more.svg",
+      "source": "source/Base/more.svg",
+      "sha256": "1e7e8fd7681d08203808f1948da156a6ea32390b9ab91a514f000fc477118407",
+      "context": "actions",
+      "names": [
+        "view-more"
+      ],
+      "upstream": "iconpark"
+    }
+  ],
+  "sources": {
+    "iconpark": {
+      "source": "https://github.com/bytedance/IconPark",
+      "revision": "8dc132da4c85671ba6a5962c87aa2bdafbf158e9",
+      "license": "Apache-2.0"
+    },
+    "fluent_icons": {
+      "source": "https://github.com/microsoft/fluentui-system-icons",
+      "revision": "82ecf7cbdb43684403c7125efa160be04a33dca5",
+      "license": "MIT",
+      "license_sha256": "69bc45dc42b9acb96a69823adbc6ae538374e3c0bde169b855b32c48eaaef52f"
+    }
+  }
+}

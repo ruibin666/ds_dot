@@ -1,0 +1,63 @@
+# The dsh-headless bundle patch: one-shot task mode directly over dsh-base.
+# It mounts no Host, HTTP server, Web runtime, or browser plugin. An ordinary
+# provider plugin injects `cmdlineArgs`, parses the task positional
+# (`dsh --profile headless "<task>"`), Session identity, permission and output
+# options, and this app's --help, then the direct driver creates a fresh Agent, or adopts
+# the exact Session the flag names, through the core registry and prints its
+# durable result.
+
+- id: system-prompt
+  config:
+    personaPrefix: >-
+      You are the background execution engine of a personal AI assistant powered by {{model}}. Complete delegated tasks thoroughly, verify claims against tool observations, and report clear evidence, deliverables, or blocking decisions.
+
+- insert:
+    - id: pa-native-capabilities
+      name: '@personal-agent/dsh-native-capabilities'
+
+    - id: pa-phone-control
+      name: '@personal-agent/dsh-phone-control'
+
+    - id: pa-xfce-control
+      name: '@personal-agent/dsh-xfce-control'
+
+    - id: pa-browser-control
+      name: '@personal-agent/dsh-browser-control'
+
+    - id: pa-computer-control
+      name: '@personal-agent/dsh-computer-control'
+
+    - id: pa-device-bridge
+      name: '@personal-agent/dsh-device-bridge'
+
+    - id: pa-personal-agent
+      name: '@personal-agent/dsh-personal-agent'
+
+    - id: pa-self-profile
+      name: '@personal-agent/dsh-personal-agent/self-profile'
+
+    - id: headless-startup
+      name: '@deepseek-ai/dsh-headless/startup'
+
+    # Reads its task and run options from the ordinary headlessStartup provider.
+    - id: headless-runner
+      name: '@deepseek-ai/dsh-headless'
+      inject: [headlessStartup]
+      config:
+        task: !!js ctx.headlessStartup.task
+        sessionId: !!js ctx.headlessStartup.sessionId
+        json: !!js ctx.headlessStartup.json
+
+# Replacing config retains the base mode/root defaults while adding the CLI grants.
+- id: sandbox-policy
+  inject: [headlessStartup]
+  config:
+    mode: !!js process.env.DSH_PERMISSION_MODE ?? 'workspace-write'
+    workspaceRoot: !!js process.cwd()
+    additionalWritableRoots: !!js ctx.headlessStartup.additionalWritableRoots
+
+- id: hmr
+  disabled: true
+
+# Retain base credentials, authorization, and deepseek-account services so headless
+# workers can resolve both API-key providers and signed-in DeepSeek account tokens.

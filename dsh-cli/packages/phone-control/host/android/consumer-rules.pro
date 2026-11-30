@@ -1,0 +1,1 @@
+-keep class dev.personalagent.personal_agent_mobile.PhoneDesktopMain { *; }

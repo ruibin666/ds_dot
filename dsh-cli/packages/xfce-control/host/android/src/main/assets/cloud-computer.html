@@ -1,0 +1,105 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+html,body,#screen,#pad{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
+#screen,#pad{position:absolute;inset:0}#screen{transform-origin:0 0;will-change:transform}#pad{background:transparent;touch-action:none}
+#pointer{position:absolute;width:10px;height:10px;border:2px solid white;border-radius:50%;background:#222;box-shadow:0 1px 4px #000;pointer-events:none;transform:translate(-50%,-50%);display:none}
+#input{position:fixed;top:0;left:50%;width:1px;height:1px;opacity:0;font-size:16px;padding:0;border:0}
+</style></head><body><div id="screen"></div><div id="pad"></div><div id="pointer"></div><textarea id="input" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea>
+<script type="module">
+import RFB from './core/rfb.js';
+const screen=document.querySelector('#screen'), pad=document.querySelector('#pad');
+const pointer=document.querySelector('#pointer'), input=document.querySelector('#input');
+let lastActivity=0;
+function activity(){const now=performance.now();if(now-lastActivity<1000)return;lastActivity=now;window.DesktopActivity?.touch();}
+for(const type of ['pointerdown','pointermove','wheel','keydown','input'])document.addEventListener(type,activity,{capture:true,passive:true});
+const rfb=new RFB(screen,`ws://${location.host}/websockify`);
+// Keep noVNC's fit calculation in layout pixels, excluding our local CSS zoom.
+rfb._screenSize=()=>({w:screen.clientWidth,h:screen.clientHeight});
+rfb.scaleViewport=true;rfb.resizeSession=false;rfb.focusOnClick=false;
+let x=.5,y=.5,drag=false,lastTap=0,start=0,moved=false,maxTouches=0,last=null,frame=0,travel=0;
+const points=new Map();
+let zoom=1,panX=0,panY=0,pinchDistance=0;
+function distance(){const a=[...points.values()];return a.length===2?Math.hypot(a[1].x-a[0].x,a[1].y-a[0].y):0;}
+function applyView(){
+ const w=pad.clientWidth,h=pad.clientHeight;
+ panX=zoom<=1?(w-w*zoom)/2:Math.max(w-w*zoom,Math.min(0,panX));
+ panY=zoom<=1?(h-h*zoom)/2:Math.max(h-h*zoom,Math.min(0,panY));
+ screen.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;
+ paint();
+}
+function transformView(previous,next,newDistance){
+ const nextZoom=Math.max(.5,Math.min(4,zoom*(pinchDistance>0?newDistance/pinchDistance:1)));
+ const ratio=nextZoom/zoom;
+ panX=next.x-(previous.x-panX)*ratio;
+ panY=next.y-(previous.y-panY)*ratio;
+ zoom=nextZoom;pinchDistance=newDistance;applyView();
+}
+window.addEventListener('resize',applyView);
+function canvas(){return screen.querySelector('canvas')}
+function position(){const c=canvas();if(!c)return null;const r=c.getBoundingClientRect();return {c, r, clientX:r.left+x*r.width,clientY:r.top+y*r.height}}
+// The bundled noVNC input handlers accept canvas-local CSS coordinates.
+// Do not dispatch synthetic mousedown: its setCapture() inserts a document-wide
+// capture overlay above our touchpad and interrupts subsequent pointer events.
+function mouse(type,button=0){const p=position();if(!p)return;
+ const px=x*p.r.width/zoom,py=y*p.r.height/zoom;
+ if(type==='mousemove')rfb._handleMouseMove(px,py);
+ else rfb._handleMouseButton(px,py,type==='mousedown',1<<button);
+}
+function paint(){const p=position();if(!p)return;pointer.style.display='block';pointer.style.left=p.clientX+'px';pointer.style.top=p.clientY+'px'}
+function move(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();mouse('mousemove')})}
+function absolute(e,type){const p=position();if(!p)return;
+ x=Math.max(0,Math.min(1,(e.clientX-p.r.left)/p.r.width));
+ y=Math.max(0,Math.min(1,(e.clientY-p.r.top)/p.r.height));
+ if(type==='mousemove')move();else mouse(type,e.button);
+}
+function click(button){mouse('mousedown',button);mouse('mouseup',button)}
+// Scroll the remote content beneath the cursor. Local zoom is deliberately
+// excluded from the wheel coordinates expected by noVNC.
+function scrollRemote(deltaX,deltaY,deltaMode=0){const p=position();if(!p)return;
+ p.c.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,
+  clientX:p.r.left+x*p.r.width/zoom,clientY:p.r.top+y*p.r.height/zoom,
+  deltaX,deltaY,deltaMode}));
+}
+function center(){const a=[...points.values()];return {x:a.reduce((s,p)=>s+p.x,0)/a.length,y:a.reduce((s,p)=>s+p.y,0)/a.length}}
+pad.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'){e.preventDefault();pad.setPointerCapture(e.pointerId);absolute(e,'mousedown');return;}
+ e.preventDefault();pad.setPointerCapture(e.pointerId);points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(points.size===1){start=performance.now();moved=false;travel=0;maxTouches=1;drag=lastTap>0&&start-lastTap<300;if(drag)mouse('mousedown');}
+ else if(drag){drag=false;mouse('mouseup');}
+ maxTouches=Math.max(maxTouches,points.size);last=center();pinchDistance=distance();
+ if(points.size>1){moved=true;lastTap=0;if(frame){cancelAnimationFrame(frame);frame=0;}}
+});
+pad.addEventListener('pointermove',e=>{
+ if(e.pointerType==='mouse'){absolute(e,'mousemove');return;}
+ if(!points.has(e.pointerId))return;e.preventDefault();
+ points.set(e.pointerId,{x:e.clientX,y:e.clientY});const previous=last,next=center(),dx=next.x-last.x,dy=next.y-last.y;last=next;
+ travel+=Math.hypot(dx,dy);if(travel>6)moved=true;
+ if(points.size===1 && maxTouches===1){const p=position();if(!p)return;
+ const gain=1.25;x=Math.max(0,Math.min(1,x+dx*gain/p.r.width));y=Math.max(0,Math.min(1,y+dy*gain/p.r.height));move();
+ }else if(points.size===2 && maxTouches===2){transformView(previous,next,distance());
+ }else if(points.size===3 && maxTouches===3){scrollRemote(0,-dy);}
+ // After a three-finger scroll, lifting a finger must not start a pinch or
+ // move the cursor. All fingers must lift before changing gesture modes.
+});
+function end(e){if(e.pointerType==='mouse'){if(e.button>=0)absolute(e,'mouseup');return;}if(!points.has(e.pointerId))return;e.preventDefault();points.delete(e.pointerId);
+ if(points.size){last=center();pinchDistance=distance();return;}
+ if(drag){drag=false;mouse('mouseup');lastTap=0;}
+ else if(e.type==='pointerup'&&maxTouches===1&&!moved&&performance.now()-start<300){click(maxTouches===2?2:0);lastTap=maxTouches===1?performance.now():0;paint();}
+ else lastTap=0;last=null;
+}
+pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
+pad.addEventListener('lostpointercapture',e=>{if(points.has(e.pointerId))end(e)});
+pad.addEventListener('wheel',e=>{e.preventDefault();scrollRemote(e.deltaX,e.deltaY,e.deltaMode);},{passive:false});
+pad.addEventListener('contextmenu',e=>e.preventDefault());
+rfb.addEventListener('connect',()=>{paint();mouse('mousemove')});
+rfb.addEventListener('disconnect',()=>{pointer.style.display='none'});
+window.cloudKeyboard=()=>{input.focus({preventScroll:true})};
+function commit(){for(const char of input.value){const cp=char.codePointAt(0);rfb.sendKey(cp===10?0xff0d:cp<=255?cp:0x01000000|cp);}input.value='';}
+input.addEventListener('input',e=>{if(!e.isComposing)commit()});
+input.addEventListener('compositionend',commit);
+input.addEventListener('beforeinput',e=>{if(e.isComposing)return;if(e.inputType==='deleteContentBackward'){e.preventDefault();rfb.sendKey(0xff08);}else if(e.inputType==='insertLineBreak'){e.preventDefault();rfb.sendKey(0xff0d);}});
+input.addEventListener('keydown',e=>{e.stopPropagation();if(e.isComposing)return;const keys={Backspace:0xff08,Enter:0xff0d,Tab:0xff09,Escape:0xff1b,ArrowLeft:0xff51,ArrowUp:0xff52,ArrowRight:0xff53,ArrowDown:0xff54};if(keys[e.key]){e.preventDefault();rfb.sendKey(keys[e.key]);}});
+input.addEventListener('keyup',e=>e.stopPropagation());
+window.addEventListener('blur',()=>{if(frame){cancelAnimationFrame(frame);frame=0;}if(drag){drag=false;mouse('mouseup')}points.clear();lastTap=0;last=null;});
+</script></body></html>

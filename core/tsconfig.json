@@ -1,0 +1,9 @@
+{
+  "extends": "../dsh-cli/tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib",
+    "typeRoots": ["../dsh-cli/node_modules/@types"]
+  },
+  "include": ["src/**/*.ts"]
+}

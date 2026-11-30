@@ -1,0 +1,33 @@
+/* Original Hermes XFCE refinements, CC0-1.0. Static colors and native GTK only. */
+.xfce4-panel.background { background: #262629; color: #f4f4f5; font-family: "Noto Sans CJK SC"; font-size: 9pt; font-weight: 500; }
+/* The opaque low-effects fallback does not depend on an X11 compositor. */
+.xfce4-panel.background.panel-2 { background: #323236; border: 1px solid #57575b; border-radius: 0; box-shadow: none; padding: 0; }
+.xfce4-panel.background button { color: #f4f4f5; border: 0; border-radius: 6px; background-image: none; box-shadow: none; transition: none; padding: 1px 5px; font-weight: 500; }
+.xfce4-panel button:hover, .xfce4-panel button:checked { background-color: rgba(255, 255, 255, 0.14); }
+.xfce4-panel menu { font-size: 9pt; }
+#docklike-plugin { background: #323236; padding: 4px 7px; }
+#docklike-plugin button { min-width: 44px; min-height: 44px; padding: 4px 6px; margin: 0 1px; border-radius: 10px; }
+/* Thunar 4.20 uses an unnamed GtkToolbar inside its native headerbar. Reset
+ * WhiteSur's 8px control margins as well as its ordinary toolbar padding. */
+window.thunar headerbar.titlebar { min-height: 38px; padding: 0 8px; }
+window.thunar headerbar.titlebar toolbar { min-height: 0; margin: 0; padding: 0; border: 0; }
+window.thunar headerbar.titlebar button:not(.titlebutton) { min-height: 24px; min-width: 24px; margin: 0; padding: 2px 4px; }
+window.thunar headerbar.titlebar entry { min-height: 26px; margin: 0; padding: 0 8px; }
+window.thunar headerbar.titlebar > box.left,
+window.thunar headerbar.titlebar > box.right { padding: 0 3px; }
+/* Keep ordinary actions comfortably sized; only the native traffic-light
+ * controls use compact geometry. Their 16px assets remain at native size. */
+window.thunar headerbar.titlebar button.titlebutton { min-height: 16px; min-width: 16px; padding: 0; margin: 0 -1px; }
+window.thunar.csd decoration,
+window.thunar.csd decoration:backdrop { margin: 4px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.38); }
+window.thunar.maximized decoration,
+window.thunar.maximized decoration:backdrop,
+window.thunar.tiled decoration,
+window.thunar.tiled decoration:backdrop,
+window.thunar.fullscreen decoration,
+window.thunar.fullscreen decoration:backdrop,
+window.thunar.solid-csd decoration,
+window.thunar.solid-csd decoration:backdrop { margin: 0; box-shadow: none; }
+window.thunar .sidebar treeview.view { font-size: 9pt; -GtkTreeView-vertical-separator: 2; }
+/* These are real GTK style properties installed by ThunarAbstractIconView. */
+window.thunar .standard-view { font-size: 9pt; -ThunarAbstractIconView-column-spacing: 4; -ThunarAbstractIconView-row-spacing: 4; }

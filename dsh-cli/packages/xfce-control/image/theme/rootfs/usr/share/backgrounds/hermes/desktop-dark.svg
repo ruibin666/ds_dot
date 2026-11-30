@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Aurora Coast. Original Hermes artwork, 2026. CC0-1.0.
+     Static vector gradients; no Apple artwork, runtime animation or blur. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1600" viewBox="0 0 2560 1600">
+ <defs>
+  <linearGradient id="ocean" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#153762"/><stop offset=".42" stop-color="#087ead"/><stop offset=".75" stop-color="#39b6d0"/><stop offset="1" stop-color="#a0e1e7"/></linearGradient>
+  <radialGradient id="oceanLight" cx=".9" cy=".06" r=".9"><stop stop-color="#b3edeb" stop-opacity=".54"/><stop offset="1" stop-color="#0b6796" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mist" x1=".6" y1="0" x2=".8" y2="1"><stop stop-color="#d5eaf1"/><stop offset=".45" stop-color="#fff2dd"/><stop offset="1" stop-color="#b8dbe9"/></linearGradient>
+  <linearGradient id="sand" x1="0" y1=".1" x2=".75" y2="1"><stop stop-color="#ffca76"/><stop offset=".38" stop-color="#ffac55"/><stop offset=".74" stop-color="#ff7849"/><stop offset="1" stop-color="#ed5c5d"/></linearGradient>
+  <linearGradient id="coral" x1=".05" y1=".1" x2=".9" y2=".85"><stop stop-color="#ff466b"/><stop offset=".34" stop-color="#fc315f"/><stop offset=".7" stop-color="#eb4461"/><stop offset="1" stop-color="#f66764"/></linearGradient>
+  <linearGradient id="rose" x1="0" y1=".05" x2=".85" y2="1"><stop stop-color="#ff6a89"/><stop offset=".3" stop-color="#ee3569"/><stop offset=".65" stop-color="#bd286b"/><stop offset="1" stop-color="#692f76"/></linearGradient>
+  <radialGradient id="glow" cx=".94" cy=".6" r=".8"><stop stop-color="#ffb298" stop-opacity=".3"/><stop offset="1" stop-color="#f57b7d" stop-opacity="0"/></radialGradient>
+  <linearGradient id="fold" x1="0" x2="1" y2=".5"><stop stop-color="#992d76"/><stop offset=".5" stop-color="#58326f"/><stop offset="1" stop-color="#2f4776"/></linearGradient>
+ </defs>
+ <path fill="url(#ocean)" d="M0 0H2560V1600H0z"/>
+ <path fill="url(#oceanLight)" d="M0 0H2560V1600H0z"/>
+ <path fill="#236d99" opacity=".2" d="M530 0C1190 244 1360 650 2560 700V0z"/>
+ <path fill="url(#mist)" d="M830 0C1130 178 1364 430 1720 540C2028 635 2280 558 2560 762V1600H0V0z"/>
+ <path fill="url(#sand)" d="M0 40C471 210 853 510 1330 640C1760 757 2110 597 2560 1050V1600H0z"/>
+ <path fill="url(#coral)" d="M0 0H340C709 154 925 469 1298 723C1614 938 1919 762 2224 1019C2343 1120 2430 1199 2560 1196V1600H0z"/>
+ <path fill="url(#rose)" d="M0 180C310 165 541 301 701 565C912 914 1012 1191 1400 1314C1755 1426 2067 1280 2560 1451V1600H0z"/>
+ <path fill="url(#glow)" d="M0 0H2560V1600H0z"/>
+ <path fill="url(#fold)" d="M0 1321C330 1194 521 1277 737 1432C900 1548 1130 1595 1370 1600H0z"/>
+ <path d="M830 0C1130 178 1364 430 1720 540C2028 635 2280 558 2560 762" fill="none" stroke="#edfaff" stroke-opacity=".24" stroke-width="3"/>
+ <path d="M0 180C310 165 541 301 701 565C912 914 1012 1191 1400 1314C1755 1426 2067 1280 2560 1451" fill="none" stroke="#ffb5c0" stroke-opacity=".18" stroke-width="2"/>
+</svg>

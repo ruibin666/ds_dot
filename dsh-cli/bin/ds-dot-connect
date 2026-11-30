@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+import { spawn, execFile } from 'node:child_process'
+import { once } from 'node:events'
+import { createInterface } from 'node:readline'
+import { parseArgs, promisify } from 'node:util'
+import { fileURLToPath } from 'node:url'
+import { GatewayConnection } from '../../gateway/client/connection.mjs'
+
+const bin = fileURLToPath(new URL('./ds-dot', import.meta.url))
+const conn = new GatewayConnection()
+const cancel = new AbortController()
+let child
+const stop = () => { cancel.abort(); conn.disconnect(); process.stdin.destroy(); child?.kill() }
+process.once('SIGINT', stop)
+process.once('SIGTERM', stop)
+const report = value => console.log(JSON.stringify(value))
+try {
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: {
+    watch: {type:'boolean'}, user:{type:'string'}, instance:{type:'string'}, account:{type:'string'},
+  } })
+  const [mode, address] = positionals
+  if (!['owned','attach','remote'].includes(mode) || positionals.length !== (mode === 'owned' ? 1 : 2)
+    || Boolean(values.instance) !== Boolean(values.account)) {
+    throw new Error('Usage: ds-dot-connect owned | attach ORIGIN | remote ORIGIN [--user NAME] [--watch] [--instance ID --account ID]')
+  }
+  let origin = address
+  if (mode === 'owned') {
+    child = spawn(process.execPath, [bin,'gateway','--port','0'], { stdio:['ignore','pipe','inherit'] })
+    for await (const line of createInterface({ input: child.stdout })) {
+      if (line.startsWith('ds-dot gateway: ')) { origin = line.slice('ds-dot gateway: '.length); break }
+    }
+    if (!origin) throw new Error('Gateway failed to start')
+  }
+  conn.select(mode === 'remote' ? 'remote' : 'local', origin, values.instance && { instance_id: values.instance, account_id: values.account })
+  let state = await conn.probe()
+  if (values.watch && ['offline','not_ready'].includes(state.state)) {
+    report(state)
+    await conn.watch(cancel.signal, value => { state = value; report(value) })
+  }
+  if (state.state === 'login_required' && !cancel.signal.aborted) {
+    if (mode === 'remote') {
+      if (process.stdin.isTTY) throw new Error('Supply one password line via protected stdin')
+      let password = ''
+      process.stdin.setEncoding('utf8')
+      for await (const chunk of process.stdin) {
+        password += chunk
+        if (Buffer.byteLength(password) > 1026) throw new Error('Invalid password input')
+      }
+      state = await conn.login({ username: values.user ?? 'admin', password: password.replace(/\r?\n$/, '') })
+    } else {
+      const { stdout } = await promisify(execFile)(process.execPath,[bin,'gateway','login'],{ signal: cancel.signal })
+      state = await conn.login({grant:stdout.trim()})
+    }
+  }
+  report(state)
+  if (values.watch && ['connected','offline','not_ready'].includes(state.state)) {
+    await conn.watch(cancel.signal, value => { state = value; report(value) })
+  }
+  if (!cancel.signal.aborted && state.state !== 'connected') process.exitCode = 1
+} catch (error) {
+  if (!cancel.signal.aborted) { console.error(error.code ?? error.message); process.exitCode = 1 }
+} finally {
+  conn.disconnect()
+  if (child && child.exitCode === null && child.signalCode === null) {
+    const exited = once(child,'exit')
+    child.kill()
+    await exited
+  }
+}

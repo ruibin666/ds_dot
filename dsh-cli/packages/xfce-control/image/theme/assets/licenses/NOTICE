@@ -1,0 +1,28 @@
+Hermes desktop icon theme
+
+Selected color SVGs from Microsoft Fluent UI System Icons, Copyright (c) 2020
+Microsoft Corporation, licensed under MIT. The complete MIT text is retained
+in Fluent-System-Icons-MIT.txt. Fixed commit, original source SHA256 values,
+installed-input SHA256 values and per-resource adaptations are in icon-sources.json.
+Original paths, local gradients and masks are retained. Adaptations: blue/cyan
+folder front-plate gradient stops, blue category folders with scaled translucent
+IconPark emblems, and rose/red PDF gradient stops. Category-folder composites
+contain MIT Fluent artwork and Apache-2.0 IconPark emblem paths.
+
+Selected static SVGs from IconPark, Copyright ByteDance, licensed under Apache-2.0.
+Fixed source paths, commit and unmodified source SHA256 values are recorded.
+Local changes at build time: restrained neutral action/status palette,
+separate GTK symbolic artwork preserving interior glyphs and masks,
+freedesktop naming and alias links. Rich normal icons are not flattened into symbols.
+No IconPark JavaScript, React, SDK, or runtime is distributed.
+No Fluent SDK or runtime is distributed.
+
+WhiteSur GTK/XFWM, Copyright (c) 2021 WhiteSur Developers, MIT.
+Built GTK3 solid dark/light and XFWM only; GTK4, GNOME Shell, Cinnamon,
+Metacity, Plank, upstream wallpapers and official WhiteSur icons/cursors omitted.
+
+Mocu Black Right is CC0-1.0; generated theme renamed Hermes-Cursor.
+Original Mocu geometry, sizes, hotspot metadata and aliases are retained.
+
+Inherits=hicolor preserves application-supplied icons and their original licenses;
+the application icons and base image are not relicensed by this appearance pack.

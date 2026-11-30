@@ -1,0 +1,22 @@
+{
+  "build_platform": "Ubuntu 24.04 arm64",
+  "exo": {
+    "version": "4.20.0",
+    "sha256": "4277f799245f1efde01cd917fd538ba6b12cf91c9f8a73fe2035fd5456ec078d",
+    "source": "https://archive.xfce.org/src/xfce/exo/4.20/exo-4.20.0.tar.bz2"
+  },
+  "thunar": {
+    "version": "4.20.2",
+    "sha256": "71376f6d7ba4998943c412f374db16ec9b709610acd4d27ecb1eef3aca82af05",
+    "source": "https://archive.xfce.org/src/xfce/thunar/4.20/thunar-4.20.2.tar.bz2",
+    "patch": "patches/thunar-no-root-infobar.patch",
+    "patch_sha256": "dd094eb709762bf901368ae95c9183c456a68071c3d12368b74a699175ececd6",
+    "change": "Remove only the root-warning infobar; process identity and permissions unchanged."
+  },
+  "docklike": {
+    "version": "0.4.2",
+    "sha256": "b6a40b976a78f2abb1bec057c48d45bfb317e00b12e05a7dfcbea4d183f8db71",
+    "source": "https://archive.xfce.org/src/panel-plugins/xfce4-docklike-plugin/0.4/xfce4-docklike-plugin-0.4.2.tar.bz2",
+    "reason": "Hermes 0.4.3 requires libxfce4windowing; 0.4.2 supports the existing X11 Xfce 4.18 panel via libwnck."
+  }
+}

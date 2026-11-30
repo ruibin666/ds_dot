@@ -1,0 +1,8 @@
+{
+  "name": "@ds-dot/calendar",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "tsc -p ." },
+  "dependencies": { "@deepseek-ai/dsh-util-time": "0.2.2-rc.4" },
+  "devDependencies": { "@types/node": "22.20.1", "typescript": "6.0.3" }
+}

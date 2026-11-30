@@ -1,0 +1,49 @@
+.DS_Store
+node_modules/
+/app/electron/out/
+/app/electron/dist/
+/dsh-cli/lib/
+/dsh-cli/packages/headless/lib/
+/dsh-cli/packages/config-editor/lib/
+/gateway/lib/
+
+/calendar/lib/
+/core/lib/
+/memory/lib/
+/runtime/lib/
+/app/mobile/runtime/
+/app/mobile/dist/
+/app/mobile/android/app/src/main/jniLibs/
+
+# Local configuration and generated caches
+.env
+.env.local
+.env.*.local
+__pycache__/
+*.pyc
+*.tsbuildinfo
+
+# Generated output and native build state for all DSH workspace plugins.
+/dsh-cli/packages/*/lib/
+/dsh-cli/packages/*/host/android/build/
+/dsh-cli/packages/*/host/android/.gradle/
+
+# Signed base components embedded by release tooling (not source).
+/app/mobile/android/app/src/main/assets/bootstrap/
+
+# Repository export exclusions
+/app/electron/
+/app/mobile/tool/
+.env.*
+!.env.example
+*.log
+*.sqlite
+*.sqlite3
+*.db
+*.jks
+*.keystore
+*.pem
+*.key
+coverage/
+.idea/
+.vscode/

@@ -1,0 +1,57 @@
+{
+  "whitesur": {
+    "source": "https://github.com/vinceliuice/WhiteSur-gtk-theme",
+    "revision": "d5782652d412137e26fb8ff55b55a5572e4c6995",
+    "archive_url": "https://codeload.github.com/vinceliuice/WhiteSur-gtk-theme/tar.gz/d5782652d412137e26fb8ff55b55a5572e4c6995",
+    "sha256": "9d8be3dca76f7be36dfb6513aa2c301be1ff265a9c1c4c1006b5ed0f89df29f1",
+    "license": "MIT",
+    "selection": [
+      "WhiteSur-Dark-solid",
+      "WhiteSur-Light-solid"
+    ],
+    "engines": [
+      "gtk-3.0",
+      "xfwm4"
+    ]
+  },
+  "mocu": {
+    "source": "https://github.com/sevmeyer/mocu-xcursor",
+    "revision": "efdd71279b79bf1e2566c38becc5e7c4ab2d900c",
+    "archive_url": "https://codeload.github.com/sevmeyer/mocu-xcursor/tar.gz/efdd71279b79bf1e2566c38becc5e7c4ab2d900c",
+    "sha256": "3dfc61942212967adb0d1367c48cfc9a338765cb4ac6a4281f6fda054bb77822",
+    "license": "CC0-1.0",
+    "selection": "Mocu-Black-Right",
+    "installed_name": "Hermes-Cursor"
+  },
+  "iconpark": {
+    "source": "https://github.com/bytedance/IconPark",
+    "revision": "8dc132da4c85671ba6a5962c87aa2bdafbf158e9",
+    "license": "Apache-2.0",
+    "manifest": "assets/icons.json",
+    "selection": "Static selected upstream SVGs only; per-file SHA256 in manifest"
+  },
+  "fluent_icons": {
+    "source": "https://github.com/microsoft/fluentui-system-icons",
+    "revision": "82ecf7cbdb43684403c7125efa160be04a33dca5",
+    "license": "MIT",
+    "manifest": "assets/icons.json",
+    "license_sha256": "69bc45dc42b9acb96a69823adbc6ae538374e3c0bde169b855b32c48eaaef52f",
+    "source_files": {
+      "assets/Apps/SVG/ic_fluent_apps_48_color.svg": "9623340edb7bb9015c48faad341242c27bd31048d293e9f25a44049ff12f9dbe",
+      "assets/Code Block/SVG/ic_fluent_code_block_48_color.svg": "903d6f2444cba397fd06406d95f4711d9ca47acd3a0c1e504b93e8c2f0474d0c",
+      "assets/Document/SVG/ic_fluent_document_48_color.svg": "806eaefed45088137496309ce60c9b5d994059f55ed386f92e323ed4752d5d0c",
+      "assets/Document Edit/SVG/ic_fluent_document_edit_24_color.svg": "f700fc5e71212724b8cc447fc458bbbcdebee23bde60dff7606dffa14e57e388",
+      "assets/Document Folder/SVG/ic_fluent_document_folder_24_color.svg": "06f76f631718174c6bdafb0c6609166ddb78092ce55ab9b7bba272cd827ca14d",
+      "assets/Document Text/SVG/ic_fluent_document_text_48_color.svg": "a0f5e47363db1434001dbdebba42c73617d2e4089759ed0db55a7bf839f79446",
+      "assets/Globe/SVG/ic_fluent_globe_24_color.svg": "b726489c1c3e0438b0d9f2d85495643c1e1d8dbaf44613290baf3efce115fd34",
+      "assets/Headphones/SVG/ic_fluent_headphones_48_color.svg": "09b9deb336a08ecbac241cc66862433a8b9101fc7b0235e5c9481a3624bfdcc2",
+      "assets/Home/SVG/ic_fluent_home_48_color.svg": "ae35ac77254a1a198a88787b71de1101e849ed504a6e8210a14e9f7ad5a4ed59",
+      "assets/Image/SVG/ic_fluent_image_48_color.svg": "552b87bb882e3a66aa28fdf19ea28631dcdd34253ab01ac56191ee75941c0b96",
+      "assets/Settings/SVG/ic_fluent_settings_48_color.svg": "6b57cd87eda688c801011999a435c596d0e2263316d87e8792dd1d124d520f9b",
+      "assets/Toolbox/SVG/ic_fluent_toolbox_32_color.svg": "def1aa2882dec05cba1501fb7bbb12572f238d5fdc9624eade98b86c517146b0",
+      "assets/Video/SVG/ic_fluent_video_48_color.svg": "15635c8f9aa7d87c37653a9356b2992dac178e0c306d719020795b9a79e3c939"
+    },
+    "selection": "13 local color SVG sources; freedesktop aliases, blue category-folder and rose PDF adaptations; no SDK or runtime downloads"
+  },
+  "provenance": "reference/hermesbots/Server/hermes-desktop"
+}

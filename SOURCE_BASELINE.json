@@ -1,0 +1,11 @@
+{
+  "repository_version": "0.1.0",
+  "source_project": "PersonalAGent/develop",
+  "source_branch": "main",
+  "source_commit": "f59ca3e49c8aa598ad361aa89593d95f48b336e9",
+  "export_date": "2026-11-30",
+  "excluded_components": [
+    "app/electron"
+  ],
+  "history": "Fresh repository; source Git history excluded"
+}
