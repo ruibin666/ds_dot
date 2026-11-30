@@ -171,7 +171,7 @@ if (!skipArchive) {
   rmSync(archivePath, { force: true })
 
   console.log(`[mobile-kernel] Archiving -> app/mobile/dist/${archiveName}`)
-  execFileSync('tar', [...(process.platform === 'darwin' ? ['--no-xattrs', '--no-mac-metadata'] : []), '-czf', archivePath, '-C', runtimeDir, '.'], {
+  execFileSync('tar', [...(process.platform === 'darwin' ? ['--no-xattrs', '--no-mac-metadata', '--uid', '0', '--gid', '0', '--uname', 'root', '--gname', 'root'] : ['--owner=0', '--group=0', '--numeric-owner']), '-czf', archivePath, '-C', runtimeDir, '.'], {
     stdio: 'inherit',
     env: { ...process.env, COPYFILE_DISABLE: '1' },
   })

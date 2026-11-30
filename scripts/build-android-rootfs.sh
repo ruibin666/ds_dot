@@ -223,7 +223,16 @@ elif [[ -f /etc/ssl/certs/ca-certificates.crt ]]; then
 fi
 
 OUT_TAR="$DIST_DIR/ubuntu24-node${NODE_VERSION}-arm64.tar.gz"
-COPYFILE_DISABLE=1 tar -czf "$OUT_TAR" -C "$WORK_DIR/rootfs" .
+# Do not distribute build-host user names, macOS xattrs, or installation logs.
+find "$WORK_DIR/rootfs/var/log" -type f -exec sh -c ': > "$1"' sh {} ";"
+printf 'ds-dot\n' > "$WORK_DIR/rootfs/etc/hostname"
+: > "$WORK_DIR/rootfs/etc/machine-id"
+if [[ "$(uname -s)" == Darwin ]]; then
+  TAR_METADATA=(--no-xattrs --no-mac-metadata --uid 0 --gid 0 --uname root --gname root)
+else
+  TAR_METADATA=(--owner=0 --group=0 --numeric-owner)
+fi
+COPYFILE_DISABLE=1 tar "${TAR_METADATA[@]}" -czf "$OUT_TAR" -C "$WORK_DIR/rootfs" .
 rm -rf "$WORK_DIR"
 
 SHA256="$(shasum -a 256 "$OUT_TAR" | awk '{print $1}')"
