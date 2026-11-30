@@ -1,68 +1,20 @@
-# Hermes Desktop appearance for Android Xfce
+# Android Xfce 桌面主题
 
-Reuses the approved appearance from
-`reference/hermesbots/Server/hermes-desktop/`: WhiteSur dark/light, Hermes Fluent
-color + IconPark symbolic icons, Mocu cursor, Aurora Coast wallpaper, Noto CJK,
-Thunar native CSD and a single centered rounded Docklike panel. No top bar.
+桌面使用 WhiteSur 明暗主题、Fluent 彩色图标、IconPark 符号图标、Mocu 光标及 Docklike 面板。资源随源码保留，构建不依赖外部参考目录。
 
-The selected upstream asset files and the static layout were copied into this
-folder so image builds do not depend on the reference checkout. Assets retain
-their original notices: MIT (WhiteSur and Fluent), Apache-2.0 (IconPark), and CC0
-(Mocu and the original wallpaper/CSS). Desktop applications/libraries retain
-their own licenses. The Linux image is not described as MIT.
+## 构建与使用
 
-## Ubuntu adaptations
+在仓库根目录执行 `scripts/build-android-xfce-layer.sh`。macOS 使用 Ubuntu ARM64 构建容器，在区分大小写的文件系统内提取和编译；最终归档与下载缓存写回指定输出目录。
 
-- Current Ubuntu 24.04 base and arm64 ABI are retained.
-- Exo 4.20.0 and Thunar 4.20.2 are compiled against Ubuntu libraries to support
-  native CSD. These replace the older Exo/Thunar files in the overlay.
-- Docklike 0.4.2 is compiled against the existing X11 Xfce 4.18 panel/libwnck.
-  The old Hermes 0.4.3 requires libxfce4windowing absent from this Ubuntu base.
-- Exact source URLs/digests: native-sources.json. Native COPYING notices are
-  included under /usr/share/doc/hermes-desktop/native-sources.
-- Existing Epiphany browser and pa-browser automation entry point are retained;
-  its native org.gnome.Epiphany desktop ID replaces Chromium in the pinned Dock list. Browser icon aliases
-  are added to the existing Hermes icon manifest without changing artwork.
-- VNC monitor key is monitorVNC-0; the original Webtop key was monitorscreen.
-- Panel length property uses the Xfce 4.18 uint type.
-- Standard effects use native Xfwm compositing, not blur/GPU WebKit effects.
-  Android PRoot rendering still requires device acceptance after deployment.
+`XFCE_OUTPUT_SUBDIR` 可指定输出子目录。构建不自动安装或发布组件，不修改已配置用户的外观。在运行中的桌面会话内可手动应用：
 
-## Build
+```sh
+pa-desktop-appearance whitesur-dark --effects standard
+pa-desktop-appearance whitesur-light --effects low
+```
 
-On macOS, scripts/build-android-xfce-layer.sh automatically builds/runs the
-Ubuntu 24.04 arm64 tool image. Extraction and native compilation happen in the
-container's case-sensitive /tmp filesystem, preserving Thunar/thunar distinctly.
-Only the final archive and download cache are written back to the checkout.
-The runtime image does not contain the compiler/build dependencies.
+## 来源与许可
 
-For an isolated local candidate:
+原生组件来源和校验值见 [native-sources.json](native-sources.json)。镜像保留对应 COPYING 声明。
 
-    XFCE_OUTPUT_SUBDIR=xfce-hermes-candidate scripts/build-android-xfce-layer.sh
-
-The candidate is not automatically installed, uploaded or published. Existing
-manifest files are updated only in the selected output directory. A candidate
-manifest is generated when the directory has none. The base rootfs and kernel
-are unchanged. Source version: 24.04-xfce-hermes.2.
-
-Existing configured users are not silently migrated by the startup seed logic.
-After an explicitly authorized installation, the appearance can be applied
-inside the running desktop session with:
-
-    pa-desktop-appearance whitesur-dark --effects standard
-    pa-desktop-appearance whitesur-light --effects low
-
-The existing Hermes recovery/backup behavior is retained. Applying a preset is
-an explicit action and is not performed on any connected device by the build.
-
-Epiphany/libadwaita color-scheme follows the selected dark/light preset. The
-previous value is included as a restore argv in the Hermes appearance backup.
-The user-requested Thunar patch removes only its root-warning infobar; the
-runtime identity and file permissions are unchanged. The patch and source
-provenance are shipped with the image. Standard-mode panel CSS covers the
-Xfce 4.18 outer window so only the rounded floating Dock surface is painted.
-
-The original CC0 SVG wallpapers are retained and rasterized once at build time
-to PNG for the embedded GTK backdrop. Startup waits for Xfwm root properties
-before launching xfdesktop. Epiphany sets ADW_DISABLE_PORTAL=1 so libadwaita uses
-the local GSettings dark/light preference in this portal-free X11 environment.
+主题与图标的授权文本位于 [assets/licenses](assets/licenses)：WhiteSur、Fluent 使用 MIT；IconPark 使用 Apache-2.0；Mocu 使用 CC0。原始壁纸/CSS 的归属说明随资源保留。桌面应用和系统库分别遵循自身许可，不将整个 Linux 镜像描述为 MIT。

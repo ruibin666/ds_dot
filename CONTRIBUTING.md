@@ -1,30 +1,21 @@
-# 本地提交与 PR 流程
+# 参与贡献
 
-1. 同步 main，创建 `feat/主题` 或 `fix/主题` 分支。
-2. 本地修改并运行对应检查；不要提交密钥、运行数据、构建产物或开发过程记录。
-3. 检查 diff，在本地 `git add`、`git commit`。
-4. `git push -u origin 分支名`，再使用 `gh pr create --base main` 提交 PR。
-5. PR 经核对后合并；创建 PR 不代表已获合并或部署授权。
+在最新主分支基础上创建 `feat/主题`、`fix/主题` 或 `docs/主题` 分支。先在本地完成修改、检查与提交，再推送分支并创建 PR；合并和部署另行确认。
 
-```sh
-git switch main
-git pull --ff-only
-git switch -c feat/example
-# 修改与检查后
-git add <明确的文件路径>
-git commit -m "feat: describe change"
-git push -u origin feat/example
-gh pr create --base main
-```
+## 检查
 
-## 版本基号
+- 后端：`npm --prefix dsh-cli run build`；完整回归用 `node scripts/check.mjs`。
+- 移动端：在 `app/mobile` 执行 `flutter analyze --no-pub` 和相关测试。
+- 文档：检查命令、相对链接及其对应源码；纯文档变更不要求重建 APK。
 
-`VERSION` 的 `0.1.0` 为新仓源码基线，首个标签为 `v0.1.0`。
-后续源码版本按语义版本递增。`SOURCE_BASELINE.json` 记录导出来源，仅在再次从 Develop 导入时更新。
-Android 产品版本、递增 build 号和组件版本维持现有发布机制，不随源码版本重置。发包需单独执行发布流程。
+提交应说明问题、改动和实际验证范围。保留失败断言，区分实现缺陷与过时测试契约。
 
-## 本地提交身份
+## 提交边界
 
-本仓使用占位身份 `ds_dot Maintainers <ds-dot@users.invalid>`，避免真实邮箱写入提交与附注标签。该地址不用于收件，也不声明关联任何 GitHub 账号。后续如需关联 GitHub 贡献记录，先确认账户提供的 noreply 地址，再仅修改本仓身份配置。
+只提交源码、必要配置、长期维护文档及许可声明。密钥、账户数据、日志、构建产物、阶段报告和会话记录不入库；APK 与校验文件单独作为发行资产提供。
 
-推送前检查提交作者、提交者及标签身份；不要恢复包含旧文件或真实邮箱的历史。
+提交前检查 diff、作者、提交者和标签身份。使用不含真实邮箱的身份；当前维护身份为 `ds_dot Maintainers <ds-dot@users.invalid>`，不关联 GitHub 账户。
+
+## 版本
+
+`VERSION` 管理源码基号；`SOURCE_BASELINE.json` 仅记录初始导出来源，不随每次同步改写。后续变更由 Git 提交追踪。Android 产品版本、递增 build 号和组件版本按 [发布规范](docs/RELEASING.md)维护。
