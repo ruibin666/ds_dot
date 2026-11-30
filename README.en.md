@@ -1,14 +1,12 @@
 <p align="center"><a href="README.md">简体中文</a> · <b>English</b></p>
 
-<p align="center"><img src="app/mobile/assets/identity/app-icon.png" width="64" alt="Current placeholder application icon"></p>
-<h1 align="center">ds_dot</h1>
+<p align="center"><img src="app/mobile/assets/identity/app-icon.png" width="112" alt="ds-dot application icon"></p>
+<h1 align="center">ds-dot</h1>
 <p align="center"><strong>Turn a request into action.</strong></p>
 <p align="center">Conversations, files, tasks, and local tools in one personal AI assistant.<br>Built on DSH to connect conversations on your phone with execution.</p>
 
 <p align="center"><b>Android 8+</b> · <b>ARM64</b> · <b>Local test build</b></p>
 <p align="center"><a href="#start">Get started</a> · <a href="#features">Features</a> · <a href="docs/RELEASING.md">Build from source</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
-
-<p align="center"><img src="app/mobile/assets/avatars/bird-1.png" width="112" alt="Bird avatar included in the project"><br><sub>Existing project artwork. The app icon is still the Flutter placeholder.</sub></p>
 
 ---
 
@@ -55,7 +53,7 @@ The first launch prepares bundled components. A test APK with the complete bundl
 **03 · Connect a model and start a conversation**<br>
 Configure your own model account or API key, then try a simple task. Enable device permissions only as needed.
 
-> **Test build availability:** An APK has been built locally but has not been published to GitHub Releases, so there is no online download button yet. `ds_dot Test` has a separate package ID and can coexist with an existing installation. Real-device first launch, live sign-in/conversations, and recovery still need acceptance testing. This is not a production release.
+> **Test build availability:** An APK has been built locally but has not been published to GitHub Releases, so there is no online download button yet. `ds-dot Test` has a separate package ID and can coexist with an existing installation. Real-device first launch, live sign-in/conversations, and recovery still need acceptance testing. This is not a production release.
 
 ## Data & permissions
 
@@ -95,6 +93,6 @@ The linked operational guides are currently in Chinese; the HTTPS proxy guide is
 
 ## Attribution & licensing
 
-ds_dot is an independent project built on DSH, not an official DeepSeek product. See [VERSION](VERSION) for the source baseline and [SOURCE_BASELINE.json](SOURCE_BASELINE.json) for its initial origin. Electron is not included; the iOS project does not provide the embedded Android environment.
+ds-dot is an independent project built on DSH, not an official DeepSeek product. See [VERSION](VERSION) for the source baseline and [SOURCE_BASELINE.json](SOURCE_BASELINE.json) for its initial origin. Electron is not included; the iOS project does not provide the embedded Android environment.
 
 The [DSH license](dsh-cli/LICENSE), [third-party notices](dsh-cli/THIRD_PARTY_NOTICES.md), and asset licenses are retained. No single license has been assigned to the entire repository; a component's license does not apply to the whole project.

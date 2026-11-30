@@ -23,7 +23,7 @@ android {
 
     defaultConfig {
         applicationId = if (testDistribution) "dev.personalagent.embedded.test" else "dev.personalagent.embedded"
-        manifestPlaceholders["appLabel"] = if (testDistribution) "ds_dot Test" else "Personal Agent"
+        manifestPlaceholders["appLabel"] = if (testDistribution) "ds-dot Test" else "ds-dot"
         minSdk = 26
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION

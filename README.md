@@ -1,14 +1,12 @@
 <p align="center"><b>简体中文</b> · <a href="README.en.md">English</a></p>
 
-<p align="center"><img src="app/mobile/assets/identity/app-icon.png" width="64" alt="项目当前占位应用图标"></p>
-<h1 align="center">ds_dot</h1>
+<p align="center"><img src="app/mobile/assets/identity/app-icon.png" width="112" alt="ds-dot 应用图标"></p>
+<h1 align="center">ds-dot</h1>
 <p align="center"><strong>从一句话，到一件事。</strong></p>
 <p align="center">对话、文件、任务与本机工具，放在同一个个人 AI 助手里。<br>基于 DSH，让手机上的对话连接实际执行。</p>
 
 <p align="center"><b>Android 8+</b> · <b>ARM64</b> · <b>本地测试版</b></p>
 <p align="center"><a href="#start">开始使用</a> · <a href="#features">功能一览</a> · <a href="docs/RELEASING.md">从源码构建</a> · <a href="CONTRIBUTING.md">参与贡献</a></p>
-
-<p align="center"><img src="app/mobile/assets/avatars/bird-1.png" width="112" alt="项目内置山雀头像"><br><sub>沿用项目现有图标与头像；应用图标仍为 Flutter 占位图标。</sub></p>
 
 ---
 
@@ -55,7 +53,7 @@
 **03 · 连接模型，开始对话**<br>
 配置自己的模型账户或 API Key，从一个简单任务开始。设备操作按需要开启权限。
 
-> **测试包状态**：APK 已在本地构建，尚未发布到 GitHub Releases，暂不提供在线下载按钮。`ds_dot Test` 使用独立包名，可与旧版并存；真机首启、真实登录/对话及恢复仍待验收，不代表正式生产发布。
+> **测试包状态**：APK 已在本地构建，尚未发布到 GitHub Releases，暂不提供在线下载按钮。`ds-dot Test` 使用独立包名，可与旧版并存；真机首启、真实登录/对话及恢复仍待验收，不代表正式生产发布。
 
 ## 数据与权限
 
@@ -93,6 +91,6 @@ flutter analyze --no-pub
 
 ## 来源与许可
 
-ds_dot 基于 DSH 构建，是独立项目，不代表 DeepSeek 官方产品。源码基号见 [VERSION](VERSION)，初始来源见 [SOURCE_BASELINE.json](SOURCE_BASELINE.json)。本仓不包含 Electron；iOS 工程不提供 Android 内嵌环境。
+ds-dot 基于 DSH 构建，是独立项目，不代表 DeepSeek 官方产品。源码基号见 [VERSION](VERSION)，初始来源见 [SOURCE_BASELINE.json](SOURCE_BASELINE.json)。本仓不包含 Electron；iOS 工程不提供 Android 内嵌环境。
 
 保留 [DSH 许可证](dsh-cli/LICENSE)、[第三方声明](dsh-cli/THIRD_PARTY_NOTICES.md)及资源许可。全仓统一许可证尚未指定，不将单个组件的许可扩展至全仓。
